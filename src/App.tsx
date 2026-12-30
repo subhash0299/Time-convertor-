@@ -31,7 +31,7 @@ export default function App(){
   const [format,setFormat]=useState<'12'|'24'>('12')
   const [copied,setCopied]=useState(false)
   const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
-  const result=useMemo(()=>{try{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))return new Date();return wallTimeToUtc(date,time,from.zone)}catch{return new Date()}},[date,time,from.zone])
+  const result=useMemo(()=>{try{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return new Date();return wallTimeToUtc(date,time,from.zone)}catch{return new Date()}},[date,time,from.zone])
   const fromOffset=offsetAt(result,from.zone),toOffset=offsetAt(result,to.zone)
   const diff=(zone:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(result).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)/60000}
   const minutes=diff(to.zone)-diff(from.zone)
