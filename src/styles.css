@@ -219,3 +219,38 @@
 
 /* Multi-leg journey planner */
 .flightdeck-journey-settings{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:14px 0;padding:13px;border:1px solid #ffffff17;border-radius:10px;background:#0d1929}.flightdeck-journey-settings label{display:flex;flex-direction:column;gap:7px;color:#91a8c7;font-size:9px;font-weight:750;letter-spacing:.5px}.flightdeck-journey-settings select{min-width:155px;height:36px;padding:0 9px;border:1px solid #ffffff22;border-radius:7px;background:#101f32;color:#e6effd;font-size:10px}.flightdeck-journey-settings>span{color:#8da4c2;font-size:9px}.flightdeck-journey-stops{display:flex;flex-direction:column;margin:14px 0}.flightdeck-journey-stop{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 12px;border-bottom:1px solid #ffffff12;background:#0d1929}.flightdeck-stop-number{display:grid;place-items:center;width:27px;height:27px;border:1px solid #6e9ac855;border-radius:50%;background:#1a304a;color:#dceaff;font-size:10px;font-weight:800}.flightdeck-journey-stop>div{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.flightdeck-journey-stop b{color:#e8f1ff;font-size:11px}.flightdeck-journey-stop small{color:#8299b8;font-size:9px}.flightdeck-journey-stop>button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:6px;background:#39202a;color:#e9aab4}.flightdeck-stop-kind{color:#89a8ca;font-size:8px;font-weight:800}.flightdeck-add-stop{margin:12px 0;padding:13px;border:1px dashed #ffffff2b;border-radius:9px;background:#0b1727}.flightdeck-journey-timeline{display:flex;flex-direction:column;gap:9px;margin-top:14px}.flightdeck-journey-total,.flightdeck-journey-leg{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #ffffff1b;border-radius:9px;background:#14243a}.flightdeck-journey-total>span,.flightdeck-journey-leg-head>span{color:#88a3c5;font-size:8px;font-weight:800;letter-spacing:.8px}.flightdeck-journey-total>strong{color:#edf5ff;font-size:14px}.flightdeck-journey-total>small{color:#8298b5;font-size:9px;line-height:1.5}.flightdeck-journey-leg{background:#0d1929}.flightdeck-journey-leg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.flightdeck-journey-leg-head>b{flex:1;color:#dceaff;font-size:11px}.flightdeck-journey-leg-head>strong{color:#f0c783;font-size:12px}.flightdeck-journey-leg>p{margin:7px 0 0;color:#8da3c0;font-size:9px}.flightdeck-layover{display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px;border-left:2px solid #d5aa65;background:#3c301d55;color:#e6c68f;font-size:9px}@media(max-width:600px){.flightdeck-journey-settings{align-items:stretch;flex-direction:column}.flightdeck-journey-settings select{width:100%}}
+
+
+/* Flight Deck airport weather */
+.flightdeck-weather-refresh{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid #7799c555;border-radius:8px;background:#1a304b;color:#dceaff;font-size:10px;font-weight:700;cursor:pointer}
+.flightdeck-weather-refresh:disabled{opacity:.55;cursor:wait}
+.flightdeck-weather-source{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid #ffffff14;border-radius:8px;background:#0d1929;color:#a8c1df;font-size:10px;font-weight:700}
+.flightdeck-weather-source>span:last-child{margin-left:auto;color:#7f94b1;font-size:9px;font-weight:400}
+.flightdeck-weather-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flightdeck-weather-card{min-width:0;padding:16px;border:1px solid #ffffff19;border-radius:12px;background:linear-gradient(145deg,#14243a,#0e1a2b)}
+.flightdeck-weather-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid #ffffff16}
+.flightdeck-weather-card-head>div{min-width:0}
+.flightdeck-weather-card-head h3{margin:9px 0 3px;color:#eff5ff;font:700 17px Manrope,system-ui,sans-serif}
+.flightdeck-weather-card-head p{margin:0;color:#849bb9;font-size:9px;line-height:1.5}
+.flightdeck-flight-category{flex:none;padding:6px 8px;border:1px solid #ffffff20;border-radius:6px;background:#1b3049;color:#dceaff;font-size:9px;font-weight:850;letter-spacing:.5px}
+.flightdeck-flight-category.category-vfr{border-color:#50c7a455;background:#153a35;color:#8be0c5}
+.flightdeck-flight-category.category-mvfr{border-color:#6da7e855;background:#1b3452;color:#a9ccf4}
+.flightdeck-flight-category.category-ifr{border-color:#d79a5a55;background:#49321f;color:#f0c18d}
+.flightdeck-flight-category.category-lifr{border-color:#d76e7b66;background:#49252f;color:#f1a5b1}
+.flightdeck-weather-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px}
+.flightdeck-weather-section-title>span{color:#91afd2;font-size:8px;font-weight:850;letter-spacing:.8px}
+.flightdeck-weather-section-title>small{color:#7f94b1;font-size:8px;text-align:right}
+.flightdeck-weather-section-title.taf-title{margin-top:18px;padding-top:13px;border-top:1px solid #ffffff13}
+.flightdeck-weather-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.flightdeck-weather-metrics>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border:1px solid #ffffff12;border-radius:8px;background:#0b1727}
+.flightdeck-weather-metrics small{color:#8199b9;font-size:8px;font-weight:750;letter-spacing:.5px}
+.flightdeck-weather-metrics strong{overflow-wrap:anywhere;color:#edf4ff;font:700 16px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.flightdeck-weather-detail{margin:9px 0 0;color:#a7bad4;font-size:9px}
+.flightdeck-weather-raw{margin-top:10px;padding:9px 10px;border:1px solid #ffffff14;border-radius:8px;background:#0b1727}
+.flightdeck-weather-raw summary{color:#a8c2e2;font-size:9px;font-weight:700;cursor:pointer}
+.flightdeck-weather-raw code{display:block;margin-top:9px;color:#d4e2f5;font:10px/1.6 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.flightdeck-weather-empty{padding:14px;border:1px dashed #ffffff20;border-radius:8px;color:#8fa5c1;font-size:10px;line-height:1.6}
+.flightdeck-weather-empty.compact{padding:10px}
+.flightdeck-weather-disclaimer{margin:13px 2px 0;color:#7f94b1;font-size:9px;line-height:1.6}
+@media(max-width:760px){.flightdeck-weather-grid{grid-template-columns:1fr}.flightdeck-weather-source{align-items:flex-start;flex-wrap:wrap}.flightdeck-weather-source>span:last-child{width:100%;margin-left:15px}}
+@media(max-width:520px){.flightdeck-weather-refresh{min-height:32px;padding:0 9px;font-size:9px}.flightdeck-weather-card{padding:13px}.flightdeck-weather-section-title{align-items:flex-start;flex-direction:column}.flightdeck-weather-section-title>small{text-align:left}}
