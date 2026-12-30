@@ -2,14 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "timeshift-api",
   "main": "src/index.ts",
-  "migrations_dir": "migrations",
   "compatibility_date": "2026-12-30",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "timeshift-db",
-      "database_id": "55f39524-b54e-495e-985c-4651089c7902"
+      "database_id": "55f39524-b54e-495e-985c-4651089c7902",
+      "migrations_dir": "migrations"
     }
   ]
 }
