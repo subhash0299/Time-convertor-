@@ -4,6 +4,10 @@
     {
       "source": "/api/auth/:path*",
       "destination": "https://timeshift-api.mailforge.workers.dev/api/auth/:path*"
+    },
+    {
+      "source": "/api/worldclock/:path*",
+      "destination": "https://timeshift-api.mailforge.workers.dev/api/worldclock/:path*"
     }
   ]
 }
