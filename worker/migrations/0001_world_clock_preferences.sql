@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS world_clock_preferences (
+  user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  favorites_json TEXT NOT NULL DEFAULT '[]',
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
