@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import tzLookup from 'tz-lookup'
@@ -350,7 +350,7 @@ function AuthWidget(){
     return()=>{active=false};
   },[]);
 
-  const submit=async(e:React.FormEvent<HTMLFormElement>)=>{
+  const submit=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();setBusy(true);setError('');setNotice('');
     try{
       const response=await fetch(view==='login'?'/api/auth/sign-in/email':'/api/auth/sign-up/email',{
