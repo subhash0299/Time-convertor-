@@ -21,7 +21,7 @@ export default {
     const auth = betterAuth({
       database: env.DB,
       secret: env.BETTER_AUTH_SECRET,
-      baseURL: env.BETTER_AUTH_URL,
+      baseURL: env.BETTER_AUTH_URL || "https://time-convertor-ten.vercel.app",
       trustedOrigins: [
         "https://time-convertor-ten.vercel.app",
         "http://localhost:5173",
