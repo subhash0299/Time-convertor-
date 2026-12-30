@@ -86,7 +86,7 @@ function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city
 
 function WorldClock(){
   const [now,setNow]=useState(()=>new Date())
-  const [selected,setSelected]=useState<string[]>(['DEL','LHR'])
+  const [selected,setSelected]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('timeshift-world-clock-cities')||'["DEL","LHR"]') as string[]}catch{return ['DEL','LHR']}})
   const [query,setQuery]=useState('')
   const [adding,setAdding]=useState(false)
   const [favorites,setFavorites]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('timeshift-favorite-cities')||'[]') as string[]}catch{return []}})
@@ -95,26 +95,27 @@ function WorldClock(){
   const [cloudSyncStatus,setCloudSyncStatus]=useState<'checking'|'synced'|'guest'|'error'>('checking')
   useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{localStorage.setItem('timeshift-favorite-cities',JSON.stringify(favorites))},[favorites])
+  useEffect(()=>{localStorage.setItem('timeshift-world-clock-cities',JSON.stringify(selected))},[selected])
   useEffect(()=>{
     let active=true
     fetch('/api/worldclock/favorites',{credentials:'include'})
       .then(async response=>{
         if(response.status===401){if(active)setCloudSyncStatus('guest');return null}
         if(!response.ok)throw new Error('Could not load cloud favourites')
-        return response.json() as Promise<{favorites:string[]}>
+        return response.json() as Promise<{favorites:string[];selected:string[]}>
       })
-      .then(data=>{if(active&&data){setFavorites(data.favorites);setCloudSyncReady(true);setCloudSyncStatus('synced')}})
+      .then(data=>{if(active&&data){setFavorites(data.favorites);setSelected(data.selected);setCloudSyncReady(true);setCloudSyncStatus('synced')}})
       .catch(()=>{if(active)setCloudSyncStatus('error')})
     return()=>{active=false}
   },[])
   useEffect(()=>{
     if(!cloudSyncReady)return
     let active=true
-    fetch('/api/worldclock/favorites',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({favorites})})
+    fetch('/api/worldclock/favorites',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({favorites,selected})})
       .then(response=>{if(active)setCloudSyncStatus(response.ok?'synced':'error')})
       .catch(()=>{if(active)setCloudSyncStatus('error')})
     return()=>{active=false}
-  },[favorites,cloudSyncReady])
+  },[favorites,selected,cloudSyncReady])
   const toggleFavorite=(code:string)=>setFavorites(prev=>prev.includes(code)?prev.filter(item=>item!==code):[...prev,code])
   const normalizedQuery=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()
   const available=allCities.filter(c=>!selected.includes(c.code)&&`${c.name} ${c.country} ${c.code} ${c.zone}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalizedQuery)).sort((a,b)=>a.name.localeCompare(b.name))
