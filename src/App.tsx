@@ -34,7 +34,7 @@ export default function App(){
   const sourceZone=mode==='utc'?'Etc/UTC':from.zone
   const sourceName=mode==='utc'?'UTC':from.name
   const [copied,setCopied]=useState(false)
-  const [page,setPage]=useState<'converter'|'worldclock'>('converter')
+  const [page,setPage]=useState<'converter'|'worldclock'|'meeting'>('converter')
   const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
   const result=useMemo(()=>{try{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return new Date();return wallTimeToUtc(date,time,sourceZone)}catch{return new Date()}},[date,time,sourceZone])
   const fromOffset=offsetAt(result,sourceZone),toOffset=offsetAt(result,to.zone)
@@ -44,7 +44,7 @@ export default function App(){
   const reset=()=>{const d=new Date();setFrom(initialCity);setTo(cities.find(c=>c.code==='LHR')!);setDate(dateInput(d));setTime(timeInput(d));setFormat('12')}
   const copy=async()=>{try{await navigator.clipboard.writeText(`${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`);setCopied(true);window.setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}}
   return <main className="page">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button></nav><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button><button className={page==='meeting'?'active':''} onClick={()=>setPage('meeting')}>Meeting Planner</button></nav><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
     <section className="hero"><div className="eyebrow"><Sparkles size={14}/> WORLD TIME CONVERTER</div><h1>Every time zone.<br/><span>One clear answer.</span></h1><p className="intro">Plan across cities without doing the timezone math. Pick a time, choose two places, and you're set.</p></section>
     {page==='converter'?<section className="converter" aria-label="Time zone converter">
       <div className="card-head"><div><div className="section-kicker">TIME ZONE CONVERTER</div><h2>Convert a time</h2></div><button className="reset-btn" onClick={reset}><RotateCcw size={14}/> Reset</button></div>
@@ -53,7 +53,7 @@ export default function App(){
       <div className="date-row"><div className="date-field"><span className="field-label"><Clock3 size={14}/> DATE & TIME IN {sourceName.toUpperCase()}</span><div className="datetime-inputs"><input aria-label="Date" type="date" value={date} onChange={e=>setDate(e.target.value)}/><input aria-label="24-hour time" type="text" inputMode="numeric" autoComplete="off" maxLength={5} placeholder="HH:MM" value={time} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,'').slice(0,4);setTime(raw.length===4?raw.slice(0,2)+':'+raw.slice(2):raw)}} onBlur={()=>{const raw=time.replace(/[^0-9]/g,'');if(raw.length===3||raw.length===4){const v=raw.padStart(4,'0');setTime(v.slice(0,2)+':'+v.slice(2))}}}/></div>{!validTime&&<span className="time-hint">Enter time in 24-hour format (00:00–23:59).</span>}</div><div className="format-control"><span className="field-label">RESULT TIME FORMAT</span><div className="segmented"><button className={format==='12'?'active':''} onClick={()=>setFormat('12')}>12 hour</button><button className={format==='24'?'active':''} onClick={()=>setFormat('24')}>24 hour</button></div></div></div>
       <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{validTime?timeLabel(result,to.zone,format):'--:--'}</div><div className="result-date">{dateLabel(result,to.zone)}</div><div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
       <div className="offset-line"><span>{sourceName} <b>{fromOffset}</b></span><span className="offset-dash"/><span>{to.name} <b>{toOffset}</b></span></div>
-    </section>:<WorldClock /> }<footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
+    </section>:page==='worldclock'?<WorldClock />:<MeetingPlanner />}<footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
   </main>
 }
 function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city:City)=>void}){
@@ -76,5 +76,43 @@ function WorldClock(){
     {adding&&<div className="add-city-panel"><div className="city-search"><Search size={15}/><input autoFocus aria-label="Search all cities and airports" placeholder="Search all cities, countries, time zones or airport codes…" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" aria-label="Close add city" onClick={()=>setAdding(false)}><X size={14}/></button></div><div className="add-city-results"><div className="world-search-count">{available.length} matching cities</div>{available.map(c=><button key={c.code} onClick={()=>{setSelected(prev=>[...prev,c.code]);setAdding(false);setQuery('')}}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country}</small></span><Plus size={15}/></button>)}{available.length===0&&<div className="no-cities">No cities found, or all matching cities are already added.</div>}</div></div>}
     <div className="world-grid">{uniqueSelected.map(city=><article className="world-card" key={city.code}><div className="world-card-top"><span className="world-code">{city.code}</span><button className="remove-city" aria-label={`Remove ${city.name}`} onClick={()=>setSelected(prev=>prev.filter(code=>code!==city.code))}><Trash2 size={14}/></button></div><div className="world-city-name">{city.name}</div><div className="world-country">{city.country}</div><div className="world-time">{new Intl.DateTimeFormat('en-GB',{timeZone:city.zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now)}</div><div className="world-date">{new Intl.DateTimeFormat('en',{timeZone:city.zone,weekday:'long',month:'short',day:'numeric',year:'numeric'}).format(now)}</div><div className="world-card-bottom"><span>{offsetAt(now,city.zone)}</span><span>{new Intl.DateTimeFormat('en',{timeZone:city.zone,hour:'numeric',hour12:true}).format(now).toLowerCase().includes('am')?'Morning':new Intl.DateTimeFormat('en',{timeZone:city.zone,hour:'numeric',hour12:true}).format(now).toLowerCase().includes('pm')?'Afternoon':'Local time'}</span></div></article>)}</div>
     {uniqueSelected.length===0&&<div className="empty-world"><Globe2 size={28}/><strong>No cities on your clock yet</strong><span>Add a city to start tracking local time.</span><button className="add-city-btn" onClick={()=>setAdding(true)}><Plus size={15}/> Add your first city</button></div>}
+  </section>
+}
+
+
+function zonedParts(date:Date,zone:string){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]))
+  return {weekday:parts.weekday,hour:Number(parts.hour),minute:Number(parts.minute)}
+}
+function MeetingPlanner(){
+  const [selected,setSelected]=useState<string[]>(['DEL','LHR','JFK','HND'])
+  const [query,setQuery]=useState('')
+  const [start,setStart]=useState('09:00')
+  const [end,setEnd]=useState('17:00')
+  const [showAdd,setShowAdd]=useState(false)
+  const participants=selected.map(code=>allCities.find(c=>c.code===code)).filter((c):c is City=>Boolean(c))
+  const available=allCities.filter(c=>!selected.includes(c.code)&&(c.name+' '+c.country+' '+c.code+' '+c.zone).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name))
+  const startM=Number(start.slice(0,2))*60+Number(start.slice(3,5))
+  const endM=Number(end.slice(0,2))*60+Number(end.slice(3,5))
+  const slots=useMemo(()=>{
+    if(participants.length<2||startM>=endM)return []
+    const now=Date.now(),first=Math.ceil(now/1800000)*1800000,found:Date[]=[]
+    for(let t=first;t<now+8*86400000&&found.length<12;t+=1800000){
+      const candidate=new Date(t)
+      const fits=participants.every(city=>{const p=zonedParts(candidate,city.zone),minute=p.hour*60+p.minute;return p.weekday!=='Sat'&&p.weekday!=='Sun'&&minute>=startM&&minute+30<=endM})
+      if(fits)found.push(candidate)
+    }
+    return found
+  },[selected.join('|'),startM,endM])
+  const local=(d:Date,z:string)=>new Intl.DateTimeFormat('en',{timeZone:z,weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)
+  return <section className="meeting-planner">
+    <div className="meeting-head"><div><div className="section-kicker">GLOBAL MEETING PLANNER</div><h2>Find a time that works for everyone</h2><p>Compare local working hours and discover upcoming meeting slots across cities.</p></div><span className="meeting-icon"><Clock3 size={22}/></span></div>
+    <div className="meeting-settings"><div><label className="field-label" htmlFor="meeting-start">WORKDAY START</label><input id="meeting-start" type="time" value={start} onChange={e=>setStart(e.target.value)}/></div><div><label className="field-label" htmlFor="meeting-end">WORKDAY END</label><input id="meeting-end" type="time" value={end} onChange={e=>setEnd(e.target.value)}/></div><div className="meeting-rule">Working days: Monday–Friday · Slots: 30 minutes</div></div>
+    <div className="meeting-participants"><div className="meeting-subhead"><div><h3>Participants</h3><p>{participants.length} cities selected</p></div><button className="add-city-btn" onClick={()=>{setShowAdd(!showAdd);setQuery('')}}><Plus size={15}/> Add city</button></div>
+    {showAdd&&<div className="add-city-panel"><div className="city-search"><Search size={15}/><input autoFocus placeholder="Search city, country or airport code…" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>setShowAdd(false)} aria-label="Close city search"><X size={14}/></button></div><div className="add-city-results">{available.map(c=><button key={c.code} onClick={()=>setSelected(p=>[...p,c.code])}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country}</small></span><Plus size={14}/></button>)}{!available.length&&<div className="no-cities">No matching cities.</div>}</div></div>}
+    <div className="participant-list">{participants.map(c=><div className="participant-chip" key={c.code}><span className="option-code">{c.code}</span><span>{c.name}, {c.country}</span><button aria-label={'Remove '+c.name} onClick={()=>setSelected(p=>p.filter(code=>code!==c.code))}><X size={14}/></button></div>)}</div></div>
+    <div className="meeting-results"><div className="meeting-subhead"><div><h3>Suggested meeting times</h3><p>Upcoming slots that fit every selected city’s workday.</p></div><span className="slot-count">{slots.length} found</span></div>
+    {participants.length<2?<div className="meeting-empty">Select at least two cities to find a shared meeting time.</div>:startM>=endM?<div className="meeting-empty">Choose a workday start earlier than the end time.</div>:slots.length===0?<div className="meeting-empty">No overlapping work hours found in the next 7 days. Try widening the workday hours or removing a city.</div>:<div className="meeting-slots">{slots.map((slot,i)=><article className="meeting-slot" key={slot.toISOString()}><div className="slot-utc"><span>OPTION {i+1}</span><strong>{new Intl.DateTimeFormat('en',{timeZone:'Etc/UTC',weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(slot)}</strong><small>UTC</small></div><div className="slot-cities">{participants.map(c=><div key={c.code}><span>{c.name}</span><strong>{local(slot,c.zone)}</strong></div>)}</div><button className="copy-slot" onClick={()=>navigator.clipboard?.writeText('Meeting option: '+participants.map(c=>c.name+' '+local(slot,c.zone)).join(' | '))}>Copy</button></article>)}</div>}
+    </div>
   </section>
 }
