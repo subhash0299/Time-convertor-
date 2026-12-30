@@ -1,104 +1,56 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
 const cities: City[] = [
-  { name: 'Bengaluru', country: 'India', zone: 'Asia/Kolkata', code: 'BLR' },
-  { name: 'Mumbai', country: 'India', zone: 'Asia/Kolkata', code: 'BOM' },
-  { name: 'New Delhi', country: 'India', zone: 'Asia/Kolkata', code: 'DEL' },
-  { name: 'Dubai', country: 'United Arab Emirates', zone: 'Asia/Dubai', code: 'DXB' },
-  { name: 'Singapore', country: 'Singapore', zone: 'Asia/Singapore', code: 'SIN' },
-  { name: 'Bangkok', country: 'Thailand', zone: 'Asia/Bangkok', code: 'BKK' },
-  { name: 'Tokyo', country: 'Japan', zone: 'Asia/Tokyo', code: 'HND' },
-  { name: 'Hong Kong', country: 'Hong Kong', zone: 'Asia/Hong_Kong', code: 'HKG' },
-  { name: 'Seoul', country: 'South Korea', zone: 'Asia/Seoul', code: 'ICN' },
-  { name: 'London', country: 'United Kingdom', zone: 'Europe/London', code: 'LHR' },
-  { name: 'Paris', country: 'France', zone: 'Europe/Paris', code: 'CDG' },
-  { name: 'Berlin', country: 'Germany', zone: 'Europe/Berlin', code: 'BER' },
-  { name: 'Amsterdam', country: 'Netherlands', zone: 'Europe/Amsterdam', code: 'AMS' },
-  { name: 'Istanbul', country: 'Türkiye', zone: 'Europe/Istanbul', code: 'IST' },
-  { name: 'New York', country: 'United States', zone: 'America/New_York', code: 'JFK' },
-  { name: 'Chicago', country: 'United States', zone: 'America/Chicago', code: 'ORD' },
-  { name: 'Los Angeles', country: 'United States', zone: 'America/Los_Angeles', code: 'LAX' },
-  { name: 'San Francisco', country: 'United States', zone: 'America/Los_Angeles', code: 'SFO' },
-  { name: 'Toronto', country: 'Canada', zone: 'America/Toronto', code: 'YYZ' },
-  { name: 'Vancouver', country: 'Canada', zone: 'America/Vancouver', code: 'YVR' },
-  { name: 'Sydney', country: 'Australia', zone: 'Australia/Sydney', code: 'SYD' },
-  { name: 'Melbourne', country: 'Australia', zone: 'Australia/Melbourne', code: 'MEL' },
-  { name: 'Auckland', country: 'New Zealand', zone: 'Pacific/Auckland', code: 'AKL' },
-  { name: 'Johannesburg', country: 'South Africa', zone: 'Africa/Johannesburg', code: 'JNB' },
-]
-const pad = (n: number) => String(n).padStart(2, '0')
-const localInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-function wallTimeToUtc(value: string, zone: string) {
-  const [date, time] = value.split('T')
-  const [y, m, d] = date.split('-').map(Number)
-  const [h, min] = time.split(':').map(Number)
-  const target = Date.UTC(y, m - 1, d, h, min)
-  let guess = target
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' })
-  for (let i = 0; i < 3; i++) {
-    const p = Object.fromEntries(fmt.formatToParts(new Date(guess)).map(x => [x.type, x.value]))
-    const represented = Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day), Number(p.hour), Number(p.minute))
-    guess += target - represented
-  }
+  ['Atlanta','United States','America/New_York','ATL'],['Auckland','New Zealand','Pacific/Auckland','AKL'],['Bangkok','Thailand','Asia/Bangkok','BKK'],['Barcelona','Spain','Europe/Madrid','BCN'],['Beijing','China','Asia/Shanghai','PEK'],['Berlin','Germany','Europe/Berlin','BER'],['Boston','United States','America/New_York','BOS'],['Brisbane','Australia','Australia/Brisbane','BNE'],['Brussels','Belgium','Europe/Brussels','BRU'],['Buenos Aires','Argentina','America/Argentina/Buenos_Aires','EZE'],['Cairo','Egypt','Africa/Cairo','CAI'],['Cape Town','South Africa','Africa/Johannesburg','CPT'],['Chicago','United States','America/Chicago','ORD'],['Copenhagen','Denmark','Europe/Copenhagen','CPH'],['Dallas','United States','America/Chicago','DFW'],['Delhi','India','Asia/Kolkata','DEL'],['Denver','United States','America/Denver','DEN'],['Doha','Qatar','Asia/Qatar','DOH'],['Dubai','United Arab Emirates','Asia/Dubai','DXB'],['Dublin','Ireland','Europe/Dublin','DUB'],['Frankfurt','Germany','Europe/Berlin','FRA'],['Hanoi','Vietnam','Asia/Ho_Chi_Minh','HAN'],['Helsinki','Finland','Europe/Helsinki','HEL'],['Ho Chi Minh City','Vietnam','Asia/Ho_Chi_Minh','SGN'],['Hong Kong','Hong Kong','Asia/Hong_Kong','HKG'],['Honolulu','United States','Pacific/Honolulu','HNL'],['Istanbul','Türkiye','Europe/Istanbul','IST'],['Jakarta','Indonesia','Asia/Jakarta','CGK'],['Jeddah','Saudi Arabia','Asia/Riyadh','JED'],['Johannesburg','South Africa','Africa/Johannesburg','JNB'],['Karachi','Pakistan','Asia/Karachi','KHI'],['Kathmandu','Nepal','Asia/Kathmandu','KTM'],['Kuala Lumpur','Malaysia','Asia/Kuala_Lumpur','KUL'],['Lagos','Nigeria','Africa/Lagos','LOS'],['Lima','Peru','America/Lima','LIM'],['Lisbon','Portugal','Europe/Lisbon','LIS'],['London','United Kingdom','Europe/London','LHR'],['Los Angeles','United States','America/Los_Angeles','LAX'],['Madrid','Spain','Europe/Madrid','MAD'],['Manila','Philippines','Asia/Manila','MNL'],['Melbourne','Australia','Australia/Melbourne','MEL'],['Mexico City','Mexico','America/Mexico_City','MEX'],['Miami','United States','America/New_York','MIA'],['Milan','Italy','Europe/Rome','MXP'],['Montreal','Canada','America/Toronto','YUL'],['Moscow','Russia','Europe/Moscow','SVO'],['Mumbai','India','Asia/Kolkata','BOM'],['Munich','Germany','Europe/Berlin','MUC'],['Nairobi','Kenya','Africa/Nairobi','NBO'],['New York','United States','America/New_York','JFK'],['Osaka','Japan','Asia/Tokyo','KIX'],['Oslo','Norway','Europe/Oslo','OSL'],['Paris','France','Europe/Paris','CDG'],['Perth','Australia','Australia/Perth','PER'],['Prague','Czechia','Europe/Prague','PRG'],['Reykjavik','Iceland','Atlantic/Reykjavik','KEF'],['Rio de Janeiro','Brazil','America/Sao_Paulo','GIG'],['Rome','Italy','Europe/Rome','FCO'],['San Francisco','United States','America/Los_Angeles','SFO'],['Santiago','Chile','America/Santiago','SCL'],['Sao Paulo','Brazil','America/Sao_Paulo','GRU'],['Seoul','South Korea','Asia/Seoul','ICN'],['Shanghai','China','Asia/Shanghai','PVG'],['Singapore','Singapore','Asia/Singapore','SIN'],['Stockholm','Sweden','Europe/Stockholm','ARN'],['Sydney','Australia','Australia/Sydney','SYD'],['Taipei','Taiwan','Asia/Taipei','TPE'],['Tel Aviv','Israel','Asia/Jerusalem','TLV'],['Tokyo','Japan','Asia/Tokyo','HND'],['Toronto','Canada','America/Toronto','YYZ'],['Vancouver','Canada','America/Vancouver','YVR'],['Vienna','Austria','Europe/Vienna','VIE'],['Warsaw','Poland','Europe/Warsaw','WAW'],['Washington, D.C.','United States','America/New_York','IAD'],['Zurich','Switzerland','Europe/Zurich','ZRH'],
+].map(([name,country,zone,code])=>({name,country,zone,code}))
+const pad = (n:number) => String(n).padStart(2,'0')
+const dateInput = (d:Date) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
+const timeInput = (d:Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
+function wallTimeToUtc(date:string,time:string,zone:string) {
+  const [y,m,d]=date.split('-').map(Number),[h,min]=time.split(':').map(Number)
+  const target=Date.UTC(y,m-1,d,h,min); let guess=target
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  for(let i=0;i<4;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(guess)).map(x=>[x.type,x.value]));const shown=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=target-shown}
   return new Date(guess)
 }
-function offsetAt(date: Date, zone: string) {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName:'shortOffset' }).formatToParts(date)
-  return parts.find(p => p.type === 'timeZoneName')?.value.replace('GMT', 'UTC') ?? 'UTC'
-}
-function cityForZone(zone: string) {
-  return cities.find(c => c.zone === zone) ?? { name: zone.split('/').pop()?.replace(/_/g, ' ') ?? 'Local time', country:'', zone, code:'LOCAL' }
-}
-const initialZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-const initialCity = cityForZone(initialZone)
-const dateLabel = (date: Date, zone: string) => new Intl.DateTimeFormat('en', { timeZone:zone, weekday:'short', month:'short', day:'numeric', year:'numeric' }).format(date)
-const timeLabel = (date: Date, zone: string, format: '12'|'24') => new Intl.DateTimeFormat('en', { timeZone:zone, hour:'2-digit', minute:'2-digit', hour12:format==='12' }).format(date)
+function offsetAt(date:Date,zone:string){return new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'shortOffset'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value.replace('GMT','UTC')??'UTC'}
+function cityForZone(zone:string){return cities.find(c=>c.zone===zone)??{name:zone.split('/').pop()?.replace(/_/g,' ')??'Local time',country:'',zone,code:'LOCAL'}}
+const initialCity=cityForZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
+const dateLabel=(date:Date,zone:string)=>new Intl.DateTimeFormat('en',{timeZone:zone,weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(date)
+const timeLabel=(date:Date,zone:string,format:'12'|'24')=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:format==='24'?'h23':'h12'}).format(date)
 
-export default function App() {
-  const [from, setFrom] = useState<City>(initialCity)
-  const [to, setTo] = useState<City>(cities.find(c => c.zone === 'Europe/London')!)
-  const [value, setValue] = useState(localInput(new Date()))
-  const [format, setFormat] = useState<'12'|'24'>('12')
-  const [copied, setCopied] = useState(false)
-  const result = useMemo(() => {
-    try { return wallTimeToUtc(value, from.zone) } catch { return new Date() }
-  }, [value, from.zone])
-  const fromOffset = offsetAt(result, from.zone)
-  const toOffset = offsetAt(result, to.zone)
-  const diff = (instant: Date) => {
-    const wallMinutes = (zone: string) => {
-      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(instant)
-      const p = Object.fromEntries(parts.map(x => [x.type, x.value]))
-      return Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day), Number(p.hour), Number(p.minute)) / 60000
-    }
-    return wallMinutes(to.zone) - wallMinutes(from.zone)
-  }
-  const minutes = diff(result)
-  const difference = minutes === 0 ? 'Same time' : `${Math.abs(minutes)/60} hours ${minutes>0?'ahead':'behind'}`
-  const swap = () => { setFrom(to); setTo(from) }
-  const reset = () => { setFrom(initialCity); setTo(cities.find(c => c.zone === 'Europe/London')!); setValue(localInput(new Date())); setFormat('12') }
-  const selectCity = (city: City, side: 'from'|'to') => side === 'from' ? setFrom(city) : setTo(city)
-  const output = `${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`
-  const copy = async () => { try { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(()=>setCopied(false),1600) } catch { setCopied(false) } }
+export default function App(){
+  const now=new Date()
+  const [from,setFrom]=useState<City>(initialCity)
+  const [to,setTo]=useState<City>(cities.find(c=>c.code==='LHR')!)
+  const [date,setDate]=useState(dateInput(now))
+  const [time,setTime]=useState(timeInput(now))
+  const [format,setFormat]=useState<'12'|'24'>('12')
+  const [copied,setCopied]=useState(false)
+  const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
+  const result=useMemo(()=>{try{return wallTimeToUtc(date,time,from.zone)}catch{return new Date()}},[date,time,from.zone])
+  const fromOffset=offsetAt(result,from.zone),toOffset=offsetAt(result,to.zone)
+  const diff=(zone:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(result).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)/60000}
+  const minutes=diff(to.zone)-diff(from.zone)
+  const difference=minutes===0?'Same time':`${Math.floor(Math.abs(minutes)/60)}h ${Math.abs(minutes)%60?pad(Math.abs(minutes)%60)+'m ':''}${minutes>0?'ahead':'behind'}`
+  const reset=()=>{const d=new Date();setFrom(initialCity);setTo(cities.find(c=>c.code==='LHR')!);setDate(dateInput(d));setTime(timeInput(d));setFormat('12')}
+  const copy=async()=>{try{await navigator.clipboard.writeText(`${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`);setCopied(true);window.setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}}
   return <main className="page">
     <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
     <section className="hero"><div className="eyebrow"><Sparkles size={14}/> WORLD TIME CONVERTER</div><h1>Every time zone.<br/><span>One clear answer.</span></h1><p className="intro">Plan across cities without doing the timezone math. Pick a time, choose two places, and you're set.</p></section>
     <section className="converter" aria-label="Time zone converter">
       <div className="card-head"><div><div className="section-kicker">CONVERT LOCAL TIME</div><h2>Choose your cities</h2></div><button className="reset-btn" onClick={reset}><RotateCcw size={14}/> Reset</button></div>
-      <div className="city-grid">
-        <CityPicker title="FROM" city={from} onChange={c=>selectCity(c,'from')} />
-        <button className="swap-btn" onClick={swap} aria-label="Swap cities"><ArrowLeftRight size={18}/></button>
-        <CityPicker title="TO" city={to} onChange={c=>selectCity(c,'to')} />
-      </div>
-      <div className="date-row"><label className="date-field"><span className="field-label"><Clock3 size={14}/> DATE & TIME IN {from.name.toUpperCase()}</span><input type="datetime-local" value={value} onChange={e=>setValue(e.target.value)}/></label><div className="format-control"><span className="field-label">TIME FORMAT</span><div className="segmented"><button className={format==='12'?'active':''} onClick={()=>setFormat('12')}>12 hour</button><button className={format==='24'?'active':''} onClick={()=>setFormat('24')}>24 hour</button></div></div></div>
-      <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{timeLabel(result,to.zone,format)}</div><div className="result-date">{dateLabel(result,to.zone)}</div><div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
+      <div className="city-grid"><CityPicker title="FROM" city={from} onChange={setFrom}/><button className="swap-btn" onClick={()=>{setFrom(to);setTo(from)}} aria-label="Swap cities"><ArrowLeftRight size={18}/></button><CityPicker title="TO" city={to} onChange={setTo}/></div>
+      <div className="date-row"><div className="date-field"><span className="field-label"><Clock3 size={14}/> DATE & TIME IN {from.name.toUpperCase()}</span><div className="datetime-inputs"><input aria-label="Date" type="date" value={date} onChange={e=>setDate(e.target.value)}/><input aria-label="24-hour time" type="text" inputMode="numeric" autoComplete="off" maxLength={5} placeholder="HH:MM" value={time} onChange={e=>setTime(e.target.value.replace(/[^0-9:]/g,'').slice(0,5))} onBlur={()=>{if(/^\d{3,4}$/.test(time)){const v=time.padStart(4,'0');setTime(v.slice(0,2)+':'+v.slice(2))}}}/></div>{!validTime&&<span className="time-hint">Enter time in 24-hour format (00:00–23:59).</span>}</div><div className="format-control"><span className="field-label">RESULT TIME FORMAT</span><div className="segmented"><button className={format==='12'?'active':''} onClick={()=>setFormat('12')}>12 hour</button><button className={format==='24'?'active':''} onClick={()=>setFormat('24')}>24 hour</button></div></div></div>
+      <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{validTime?timeLabel(result,to.zone,format):'--:--'}</div><div className="result-date">{dateLabel(result,to.zone)}</div><div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
       <div className="offset-line"><span>{from.name} <b>{fromOffset}</b></span><span className="offset-dash"/><span>{to.name} <b>{toOffset}</b></span></div>
-    </section>
-    <footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
+    </section><footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
   </main>
 }
-function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city:City)=>void}) {
-  return <label className="city-picker"><span className="field-label">{title} CITY</span><div className="city-select"><span className="city-code">{city.code}</span><select value={city.zone} onChange={e=>onChange(cities.find(c=>c.zone===e.target.value)!)}>{!cities.some(c=>c.zone===city.zone)&&<option value={city.zone}>{city.name}</option>}{cities.map(c=><option key={c.zone} value={c.zone}>{c.name}, {c.country}</option>)}</select></div><span className="city-country">{city.country} · {city.zone}</span></label>
+function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city:City)=>void}){
+  const [open,setOpen]=useState(false),[query,setQuery]=useState('')
+  const matches=cities.filter(c=>`${c.name} ${c.country} ${c.code}`.toLowerCase().includes(query.toLowerCase()))
+  return <div className="city-picker"><span className="field-label">{title} CITY</span><div className="city-select-wrap"><button className="city-select" type="button" aria-expanded={open} onClick={()=>{setOpen(!open);setQuery('')}}><span className="city-code">{city.code}</span><span className="selected-city">{city.name}, {city.country}</span><span className="select-chevron">⌄</span></button>{open&&<div className="city-menu"><div className="city-search"><Search size={15}/><input autoFocus placeholder="Search city, country or airport…" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" aria-label="Close city search" onClick={()=>setOpen(false)}><X size={14}/></button></div><div className="city-options">{matches.length?matches.map(c=><button type="button" className={c.code===city.code?'city-option selected':'city-option'} key={c.code} onClick={()=>{onChange(c);setOpen(false);setQuery('')}}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country} · {c.zone}</small></span></button>):<div className="no-cities">No matching cities found.</div>}</div><div className="city-count">{matches.length} cities · major international airports</div></div>}</div><span className="city-country">{city.country} · {city.zone}</span></div>
 }
