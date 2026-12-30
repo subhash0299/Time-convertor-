@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import tzLookup from 'tz-lookup'
 import { cityCoordinates } from './data/cityCoordinates'
-import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, Gauge, ArrowUpRight } from 'lucide-react'
+import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, Gauge, ArrowUpRight, UserRound, LogIn, LogOut } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
 const cities: City[] = [
@@ -65,7 +65,7 @@ export default function App(){
   const reset=()=>{const d=new Date();setFrom(initialCity);setTo(cities.find(c=>c.code==='LHR')!);setDate(dateInput(d));setTime(timeInput(d));setFormat('12')}
   const copy=async()=>{try{await navigator.clipboard.writeText(`${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`);setCopied(true);window.setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}}
   return <main className="page">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button><button className={page==='meeting'?'active':''} onClick={()=>setPage('meeting')}>Meeting Planner</button><button className={page==='map'?'active':''} onClick={()=>setPage('map')}>World Map</button><button className={page==='flightdeck'?'active':''} onClick={()=>setPage('flightdeck')}>Flight Deck</button></nav><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button><button className={page==='meeting'?'active':''} onClick={()=>setPage('meeting')}>Meeting Planner</button><button className={page==='map'?'active':''} onClick={()=>setPage('map')}>World Map</button><button className={page==='flightdeck'?'active':''} onClick={()=>setPage('flightdeck')}>Flight Deck</button></nav><div className="topbar-actions"><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div><AuthWidget/></div></header>
     <section className="hero"><div className="eyebrow"><Sparkles size={14}/> WORLD TIME CONVERTER</div><h1>Every time zone.<br/><span>One clear answer.</span></h1><p className="intro">Plan across cities without doing the timezone math. Pick a time, choose two places, and you're set.</p></section>
     {page==='converter'?<section className="converter" aria-label="Time zone converter">
       <div className="card-head"><div><div className="section-kicker">TIME ZONE CONVERTER</div><h2>Convert a time</h2></div><button className="reset-btn" onClick={reset}><RotateCcw size={14}/> Reset</button></div>
@@ -324,4 +324,83 @@ function FlightDeck(){
    <div className="flightdeck-feature-grid"><article><span className="flightdeck-feature-icon"><Gauge size={18}/></span><div><b>Route & distance</b><p>Great-circle distance, route overview and journey geography.</p></div><span className="flightdeck-coming">ROUTE MODULE</span></article><article><span className="flightdeck-feature-icon"><Clock3 size={18}/></span><div><b>Time intelligence</b><p>Local departure, arrival, UTC offsets and date-line changes.</p></div><span className="flightdeck-coming">TIME INTELLIGENCE</span></article><article><span className="flightdeck-feature-icon"><CloudSun size={18}/></span><div><b>Airport conditions</b><p>Weather reports and forecast context for your airports.</p></div><span className="flightdeck-coming">COMING IN STEP 6</span></article><article><span className="flightdeck-feature-icon"><Radio size={18}/></span><div><b>Live aircraft data</b><p>Aircraft positions and tracking data when available.</p></div><span className="flightdeck-coming">COMING IN STEP 8</span></article></div>
   </div>:section==='route'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">ROUTE INTELLIGENCE</div><h2>{originAirport?.city||originAirport?.name} to {destinationAirport?.city||destinationAirport?.name}</h2><p>Great-circle route between the selected large airports.</p></div><span className="flightdeck-step">02 / 05</span></div>{originAirport&&destinationAirport?<><div className="flightdeck-route-stats"><article><span>GREAT-CIRCLE DISTANCE</span><strong>{Math.round(routeNm).toLocaleString()} <small>NM</small></strong><p>{Math.round(routeNm*1.852).toLocaleString()} kilometres</p></article><article><span>ORIGIN</span><strong>{originAirport.iata||originAirport.icao}</strong><p>{originAirport.name} · {originAirport.country}</p></article><article><span>DESTINATION</span><strong>{destinationAirport.iata||destinationAirport.icao}</strong><p>{destinationAirport.name} · {destinationAirport.country}</p></article></div><div className="flightdeck-time-summary"><div className="flightdeck-time-summary-head"><div><span>ESTIMATED FLIGHT TIME</span><strong>{Math.floor(estimatedDurationMinutes/60)}h {estimatedDurationMinutes%60}m</strong></div><span className="flightdeck-estimate-tag">PLANNING ESTIMATE</span></div><div className="flightdeck-time-columns"><article><span>DEPARTURE · {originAirport.iata||originAirport.icao}</span><strong>{departureLocal?.time||'—'}</strong><b>{departureLocal?.date||'—'}</b><small>{originZone} · {departureLocal?.offset||'—'}</small></article><div className="flightdeck-time-arrow"><ArrowLeftRight size={18}/><small>+ {Math.floor(estimatedDurationMinutes/60)}h {estimatedDurationMinutes%60}m</small></div><article><span>ARRIVAL · {destinationAirport.iata||destinationAirport.icao}</span><strong>{arrivalLocal?.time||'—'}</strong><b>{arrivalLocal?.date||'—'}</b><small>{destinationZone} · {arrivalLocal?.offset||'—'}</small></article></div><p>Arrival date is calculated in the destination's local time. Estimated duration uses great-circle distance and a generic cruise-speed assumption; actual flight times and routes vary.</p></div><div className="flightdeck-route-map" ref={routeMapElement} aria-label="Interactive map showing the great-circle route between selected airports"/><p className="flightdeck-route-note">The line shows the shortest path over the Earth's surface, not an airline's actual flight track. Actual routes may differ due to airspace, weather and operational restrictions.</p></>:<p className="flightdeck-data-status">Airport details are still loading. Return to Plan and try again.</p>}<div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>setSection('plan')}>← Edit airports</button><button className="flightdeck-primary" onClick={()=>{setJourneyStops([from,to]);setSection('journey')}}>Continue to journey <ArrowUpRight size={16}/></button></div></div>:section==='weather'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">AIRPORT WEATHER INTELLIGENCE</div><h2>Conditions at your airports</h2><p>Latest METAR observations and Terminal Aerodrome Forecasts from AviationWeather.gov.</p></div><button className="flightdeck-weather-refresh" onClick={()=>setWeatherRefresh(v=>v+1)} disabled={weatherLoading}><RotateCcw size={14}/> {weatherLoading?'Updating…':'Refresh'}</button></div><div className="flightdeck-weather-source"><span className="flightdeck-live-dot"/> Aviation weather feed <span>Worldwide station coverage · Provider updates vary by airport</span></div>{weatherError&&<p className="flightdeck-data-error">{weatherError}</p>}<div className="flightdeck-weather-grid">{[originAirport,destinationAirport].filter((a):a is Airport=>Boolean(a)).map(airport=><WeatherAirportCard key={airport.id} airport={airport} metar={weatherMetars[airport.icao]} taf={weatherTafs[airport.icao]} loading={weatherLoading||loadingAirports} error={weatherError}/>)}</div>{!originAirport||!destinationAirport?<p className="flightdeck-data-status">Select both departure and arrival airports in Plan to view their weather.</p>:null}<p className="flightdeck-weather-disclaimer">METAR is an observed airport weather report; TAF is an aerodrome forecast, not a guarantee of conditions at your planned flight time. Always check official briefings and NOTAMs before operating a flight.</p><div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>setSection('plan')}>← Edit airports</button><button className="flightdeck-primary" onClick={()=>setSection('route')}>Back to route <ArrowUpRight size={16}/></button></div></div>:section==='airports'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">GLOBAL DIRECTORY</div><h2>Large airports worldwide</h2><p>{loadingAirports?'Loading airport records…':`\${airports.length.toLocaleString()} large airports in the directory`}</p></div><span className="flightdeck-step">AIRPORTS</span></div><div className="flightdeck-directory-search"><Search size={16}/><input value={directoryQuery} onChange={e=>setDirectoryQuery(e.target.value)} placeholder="Search by airport, city, country, IATA or ICAO code"/></div><div className="flightdeck-directory-list">{directoryResults.map(a=><button key={a.id} onClick={()=>{setFrom(a.iata||a.icao);setSection('plan')}}><span className="flightdeck-directory-code">{a.iata||a.icao}</span><span><b>{a.name}</b><small>{[a.city,a.country].filter(Boolean).join(', ')} · {a.icao}</small></span><ArrowUpRight size={15}/></button>)}{!loadingAirports&&!directoryResults.length&&<p>No large airports match that search.</p>}</div>{airportError&&<p className="flightdeck-data-error">{airportError}</p>}</div>:section==='journey'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">MULTI-LEG JOURNEY</div><h2>Build your complete journey</h2><p>Add stopovers and see estimated flight and layover times across the trip.</p></div><span className="flightdeck-step">03 / 05</span></div><div className="flightdeck-journey-settings"><label>Layover between flights<select value={layoverMinutes} onChange={e=>setLayoverMinutes(Number(e.target.value))}><option value={60}>1 hour</option><option value={90}>1 hour 30 minutes</option><option value={120}>2 hours</option><option value={180}>3 hours</option><option value={240}>4 hours</option><option value={360}>6 hours</option></select></label><span>First departure: {date} · {departureTime} ({originZone})</span></div><div className="flightdeck-journey-stops">{journeyStops.map((code,index)=>{const airport=airports.find(a=>(a.iata||a.icao)===code);return <div className="flightdeck-journey-stop" key={index}><span className="flightdeck-stop-number">{index+1}</span><div><b>{airport?.city||airport?.name||code}</b><small>{airport?.name||'Airport'} · {code}</small></div>{index>0&&index<journeyStops.length-1?<button onClick={()=>setJourneyStops(v=>v.filter((_,i)=>i!==index))} aria-label="Remove stop"><X size={15}/></button>:<span className="flightdeck-stop-kind">{index===0?'ORIGIN':'DESTINATION'}</span>}</div>})}</div><div className="flightdeck-add-stop"><AirportSearch label="ADD A STOP / CONNECTION AIRPORT" value="" airports={airports.filter(a=>!journeyStops.includes(a.iata||a.icao))} onChange={code=>setJourneyStops(v=>[...v.slice(0,-1),code,v[v.length-1]])}/></div><div className="flightdeck-journey-timeline"><div className="flightdeck-journey-total"><span>JOURNEY OVERVIEW</span><strong>{journeyStops.length-1} flight legs · {(journeyStops.length-2)*layoverMinutes/60}h layovers</strong><small>Layover estimates are planning placeholders; allow extra time for immigration, terminal changes and separate tickets.</small></div>{journeyStops.slice(0,-1).map((code,index)=>{const a=airports.find(x=>(x.iata||x.icao)===code);const b=airports.find(x=>(x.iata||x.icao)===journeyStops[index+1]);if(!a||!b)return null;const mins=Math.max(0,Math.round(airportDistanceNm(a,b)*1.852/850*60)+30);return <div className="flightdeck-journey-leg" key={index}><div className="flightdeck-journey-leg-head"><span>FLIGHT {index+1}</span><b>{code} → {journeyStops[index+1]}</b><strong>{Math.floor(mins/60)}h {mins%60}m</strong></div><p>{a.city||a.name} to {b.city||b.name} · {Math.round(airportDistanceNm(a,b)).toLocaleString()} NM</p>{index<journeyStops.length-2&&<div className="flightdeck-layover"><Clock3 size={14}/> Layover at {b.city||b.name}: {Math.floor(layoverMinutes/60)}h {layoverMinutes%60}m</div>}</div>})}</div><div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>{setJourneyStops([from,to]);setSection('plan')}}>Reset journey</button><button className="flightdeck-primary" onClick={()=>setSection('route')}>View first route <ArrowUpRight size={16}/></button></div></div>:<div className="flightdeck-placeholder"><span className="flightdeck-placeholder-icon">{section==='tracking'?<Radio/>:<CalendarDays/>}</span><div className="section-kicker">FLIGHT DECK MODULE</div><h2>{tabs.find(t=>t.id===section)?.label}</h2><p>This workspace is reserved for the next build stage. Your Flight Deck navigation and layout are ready.</p><button className="flightdeck-primary" onClick={()=>setSection('plan')}>Back to journey builder</button></div>}
  </section>
+}
+
+
+type AuthUser = { id: string; name: string; email: string };
+function AuthWidget(){
+  const [user,setUser]=useState<AuthUser|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const [open,setOpen]=useState(false);
+  const [view,setView]=useState<'login'|'signup'>('login');
+  const [name,setName]=useState('');
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+
+  useEffect(()=>{
+    let active=true;
+    fetch('/api/auth/get-session',{credentials:'include'})
+      .then(async response=>response.ok?response.json():null)
+      .then(data=>{if(active)setUser(data?.user??null)})
+      .catch(()=>{if(active)setError('Account service is temporarily unavailable.')})
+      .finally(()=>{if(active)setLoading(false)});
+    return()=>{active=false};
+  },[]);
+
+  const submit=async(e:React.FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();setBusy(true);setError('');setNotice('');
+    try{
+      const response=await fetch(view==='login'?'/api/auth/sign-in/email':'/api/auth/sign-up/email',{
+        method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(view==='login'?{email,password}:{name,email,password}),
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok){setError(data?.message||data?.error||'Unable to complete your request. Please try again.');return;}
+      if(data?.user)setUser(data.user);
+      else{
+        const sessionResponse=await fetch('/api/auth/get-session',{credentials:'include'});
+        const sessionData=await sessionResponse.json().catch(()=>null);
+        setUser(sessionData?.user??null);
+      }
+      setOpen(false);setPassword('');setNotice(view==='signup'?'Your account has been created.':'Welcome back.');
+    }catch{setError('Could not reach the account service. Please try again.');}
+    finally{setBusy(false);}
+  };
+
+  const logout=async()=>{
+    setBusy(true);setError('');
+    try{
+      const response=await fetch('/api/auth/sign-out',{method:'POST',credentials:'include'});
+      if(!response.ok)throw new Error('Sign out failed');
+      setUser(null);setNotice('You have been signed out.');
+    }catch{setError('Unable to sign out. Please try again.');}
+    finally{setBusy(false);}
+  };
+
+  return <div className="auth-widget">
+    {user?<div className="auth-user"><span className="auth-avatar"><UserRound size={15}/></span><span className="auth-user-name">{user.name||user.email}</span><button type="button" className="auth-action" onClick={logout} disabled={busy} title="Sign out" aria-label="Sign out"><LogOut size={15}/></button></div>
+    :<button type="button" className="auth-open-btn" onClick={()=>{setView('login');setOpen(true);setError('')}} disabled={loading}><UserRound size={15}/>{loading?'Checking…':'Log in'}</button>}
+    {notice&&!open&&<span className="auth-notice">{notice}</span>}
+    {open&&<div className="auth-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
+      <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button type="button" className="auth-close" onClick={()=>setOpen(false)} aria-label="Close">×</button>
+        <div className="auth-dialog-mark"><Globe2 size={22}/></div>
+        <div className="section-kicker">YOUR TIMESHiFT ACCOUNT</div>
+        <h2 id="auth-title">{view==='login'?'Welcome back':'Create your account'}</h2>
+        <p className="auth-subtitle">{view==='login'?'Sign in to access your saved TimeShift settings.':'Save your preferences and access them across devices.'}</p>
+        <div className="auth-tabs"><button type="button" className={view==='login'?'active':''} onClick={()=>{setView('login');setError('')}}>Log in</button><button type="button" className={view==='signup'?'active':''} onClick={()=>{setView('signup');setError('')}}>Create account</button></div>
+        <form onSubmit={submit} className="auth-form">
+          {view==='signup'&&<label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} placeholder="Your name"/></label>}
+          <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label>
+          <label>Password<input type="password" autoComplete={view==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters"/></label>
+          {error&&<p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':view==='login'?'Log in':'Create account'} <LogIn size={15}/></button>
+        </form>
+        <p className="auth-guest-note">You can also close this window and continue as a guest. No account is required.</p>
+      </section>
+    </div>}
+  </div>
 }
