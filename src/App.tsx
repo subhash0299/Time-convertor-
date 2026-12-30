@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import tzLookup from 'tz-lookup'
 import { cityCoordinates } from './data/cityCoordinates'
-import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, Gauge, ArrowUpRight, UserRound, LogIn, LogOut, Info } from 'lucide-react'
+import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, ArrowUpRight, UserRound, LogIn, LogOut, Info } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
 const cities: City[] = [
