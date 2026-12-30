@@ -10,6 +10,6 @@ export default async function handler(req, res) {
     if(response.status===429){res.setHeader('Retry-After',response.headers.get('Retry-After')||'3600');return res.status(429).json({error:'The free aircraft-data request limit has been reached. Please try again later.'})}
     if(!response.ok)return res.status(502).json({error:`Aircraft data provider returned ${response.status}.`})
     const payload=await response.json()
-    return res.status(200).json({aircraft:Array.isArray(payload.aircraft)?payload.aircraft:[],total:payload.total??0,now:payload.now??null})
+    return res.status(200).json({aircraft:Array.isArray(payload.ac)?payload.ac:(Array.isArray(payload.aircraft)?payload.aircraft:[]),total:payload.total??payload.ac?.length??0,now:payload.now??null})
   } catch { return res.status(502).json({error:'Unable to reach the aircraft-data provider. Please try again shortly.'}) }
 }
