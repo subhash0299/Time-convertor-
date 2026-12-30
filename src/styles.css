@@ -93,3 +93,60 @@
 .dst-alert-items{display:flex;flex-wrap:wrap;gap:7px 18px;margin-top:8px;color:#d6c4a4;font-size:10px;line-height:1.5}
 .dst-alert-items span{display:block}
 .dst-alert-items b{color:#fff0d0}
+
+/* TimeShift Flight Deck — responsive aviation planning workspace */
+.flightdeck{width:min(100%,1120px);margin:24px auto 54px;overflow:hidden;border:1px solid #ffffff19;border-radius:20px;background:#101b2c;box-shadow:0 24px 75px #0004}
+.flightdeck-hero{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:210px;overflow:hidden;padding:32px 38px;background:radial-gradient(ellipse at 82% 45%,#244b70 0%,#172f4c 28%,#14263d 58%,#101c2d 100%)}
+.flightdeck-hero:after{position:absolute;inset:0;pointer-events:none;content:"";background:linear-gradient(90deg,#101c2d 0%,transparent 80%)}
+.flightdeck-hero-copy{position:relative;z-index:2;max-width:620px}
+.flightdeck-kicker{display:flex;align-items:center;gap:8px;color:#a9c4e6;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.flightdeck-live-dot{width:7px;height:7px;border-radius:50%;background:#65d8b3;box-shadow:0 0 12px #65d8b388}
+.flightdeck-hero h1{margin:13px 0 6px;color:#f2f6ff;font:750 clamp(30px,4vw,43px)/1.05 Manrope,system-ui,sans-serif;letter-spacing:-1.5px}
+.flightdeck-hero p{max-width:490px;margin:0;color:#a7bad3;font-size:12px;line-height:1.6}
+.flightdeck-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
+.flightdeck-tags span{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #ffffff20;border-radius:7px;background:#0d1c2e66;color:#c0d2e9;font-size:9px}
+.flightdeck-hero-art{position:relative;z-index:1;display:grid;place-items:center;width:180px;height:150px;flex:none;color:#d8e8ff}
+.flightdeck-hero-art>svg{position:relative;z-index:2;transform:rotate(-12deg);filter:drop-shadow(0 8px 20px #8dbef966)}
+.flightdeck-orbit{position:absolute;width:138px;height:138px;border:1px solid #8db4dd35;border-radius:50%;transform:rotate(-25deg) scaleY(.45)}
+.flightdeck-orbit:after{position:absolute;top:10px;left:18px;width:6px;height:6px;border-radius:50%;background:#7ddcc2;box-shadow:0 0 12px #7ddcc2}
+.flightdeck-orbit.orbit-two{width:172px;height:172px;border-color:#8db4dd20;transform:rotate(35deg) scaleY(.4)}
+.flightdeck-art-label{position:absolute;right:-10px;bottom:1px;color:#7f9ab9;font-size:8px;font-weight:800;letter-spacing:1.6px;line-height:1.5;text-align:right}
+.flightdeck-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 22px;border-bottom:1px solid #ffffff15;background:#0d1726;scrollbar-width:thin}
+.flightdeck-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 17px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8fa4c0;font-size:11px;font-weight:650;white-space:nowrap;cursor:pointer}
+.flightdeck-tabs button:hover{color:#e5efff;background:#ffffff06}
+.flightdeck-tabs button.active{border-bottom-color:#7bb4e7;color:#e7f2ff}
+.flightdeck-content{padding:27px 30px 30px}
+.flightdeck-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}
+.flightdeck-section-heading h2,.flightdeck-placeholder h2{margin:6px 0;color:#edf3ff;font:700 21px Manrope,system-ui,sans-serif;letter-spacing:-.4px}
+.flightdeck-section-heading p,.flightdeck-placeholder p{margin:0;color:#91a5c0;font-size:11px;line-height:1.6}
+.flightdeck-step{padding:6px 9px;border:1px solid #ffffff18;border-radius:7px;color:#8ea6c5;font-size:9px;font-weight:750;letter-spacing:1px;white-space:nowrap}
+.flightdeck-trip-types{display:flex;gap:4px;width:max-content;max-width:100%;margin-bottom:15px;padding:4px;border:1px solid #ffffff15;border-radius:9px;background:#0b1523}
+.flightdeck-trip-types button{padding:8px 13px;border:0;border-radius:6px;background:transparent;color:#91a5c0;font-size:10px;cursor:pointer}
+.flightdeck-trip-types button.active{background:#233c5a;color:#e7f1ff;font-weight:700}
+.flightdeck-route-form{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) minmax(155px,.72fr);align-items:end;gap:12px;padding:18px;border:1px solid #ffffff19;border-radius:13px;background:linear-gradient(145deg,#14243a,#101d30)}
+.flightdeck-route-form label,.flightdeck-advanced-panel label{display:flex;flex-direction:column;gap:8px;min-width:0}
+.flightdeck-route-form label>span,.flightdeck-advanced-panel label{color:#90a8c8;font-size:9px;font-weight:750;letter-spacing:.65px}
+.flightdeck-route-form label>span{display:flex;align-items:center;gap:6px}
+.flightdeck-route-form select,.flightdeck-route-form input,.flightdeck-advanced-panel input{width:100%;height:43px;min-width:0;padding:0 10px;border:1px solid #ffffff20;border-radius:8px;outline:none;background:#0b1727;color:#e7effc;color-scheme:dark;font:600 11px inherit}
+.flightdeck-route-form select:focus,.flightdeck-route-form input:focus,.flightdeck-advanced-panel input:focus{border-color:#6f9fd0;box-shadow:0 0 0 3px #6f9fd022}
+.flightdeck-route-arrow{display:grid;place-items:center;width:32px;height:43px;color:#8fa9c8}
+.flightdeck-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.flightdeck-advanced{padding:9px 0;border:0;background:transparent;color:#9eb6d4;font-size:10px;cursor:pointer}
+.flightdeck-advanced span{margin-left:5px;font-size:14px}
+.flightdeck-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 15px;border:1px solid #8ab7e766;border-radius:8px;background:linear-gradient(135deg,#315d87,#24476d);color:#f1f6ff;font-size:10px;font-weight:750;cursor:pointer;box-shadow:0 5px 16px #0002}
+.flightdeck-primary:hover:not(:disabled){background:linear-gradient(135deg,#3c6d9b,#2b527b)}
+.flightdeck-primary:disabled{opacity:.45;cursor:not-allowed}
+.flightdeck-advanced-panel{display:flex;align-items:end;gap:16px;margin-top:12px;padding:14px;border:1px solid #ffffff16;border-radius:10px;background:#0c1726}
+.flightdeck-advanced-panel label{width:min(100%,260px)}
+.flightdeck-advanced-panel p{margin:0 0 10px;color:#8298b5;font-size:10px;line-height:1.5}
+.flightdeck-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:25px}
+.flightdeck-feature-grid article{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:10px;padding:14px;border:1px solid #ffffff14;border-radius:10px;background:#0d1929}
+.flightdeck-feature-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #6c91ba44;border-radius:9px;background:#1a304b;color:#a9c8ee}
+.flightdeck-feature-grid b{display:block;margin:1px 0 4px;color:#e2ebf9;font-size:11px}
+.flightdeck-feature-grid p{margin:0;color:#879bb7;font-size:10px;line-height:1.5}
+.flightdeck-coming{grid-column:2;margin-top:5px;color:#6f89aa;font-size:8px;font-weight:800;letter-spacing:.75px}
+.flightdeck-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:310px;padding:35px;text-align:center}
+.flightdeck-placeholder-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:14px;border:1px solid #6c91ba44;border-radius:15px;background:#1a304b;color:#a9c8ee}
+.flightdeck-placeholder .flightdeck-primary{margin-top:17px}
+@media(max-width:760px){.flightdeck{margin-top:18px;border-radius:15px}.flightdeck-hero{min-height:185px;padding:25px 22px}.flightdeck-hero-art{width:125px;opacity:.75}.flightdeck-content{padding:22px 18px}.flightdeck-route-form{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}.flightdeck-date-field{grid-column:1/-1}.flightdeck-route-arrow{width:28px}.flightdeck-tabs{padding:0 10px}.flightdeck-tabs button{min-height:49px;padding:0 13px}}
+@media(max-width:520px){.flightdeck-hero{min-height:170px;padding:22px 17px}.flightdeck-hero-art{position:absolute;right:2px;width:105px;opacity:.27}.flightdeck-hero-copy{max-width:100%}.flightdeck-hero h1{font-size:32px}.flightdeck-hero p{max-width:300px;font-size:11px}.flightdeck-tags{gap:5px}.flightdeck-tags span{font-size:8px;padding:5px 7px}.flightdeck-section-heading h2{font-size:19px}.flightdeck-route-form{grid-template-columns:minmax(0,1fr)}.flightdeck-route-arrow{width:100%;height:20px;transform:rotate(90deg)}.flightdeck-date-field{grid-column:auto}.flightdeck-feature-grid{grid-template-columns:1fr}.flightdeck-form-footer{align-items:stretch;flex-direction:column-reverse}.flightdeck-primary{width:100%}.flightdeck-advanced-panel{align-items:stretch;flex-direction:column}.flightdeck-advanced-panel label{width:100%}.flightdeck-tabs button{padding:0 11px;font-size:10px}.flightdeck-content{padding:20px 13px}}
