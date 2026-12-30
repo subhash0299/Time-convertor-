@@ -1,0 +1,17 @@
+{
+  "name": "timeshift-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "better-auth": "^1.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261230.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.0.0"
+  }
+}
