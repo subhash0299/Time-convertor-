@@ -196,25 +196,60 @@ function WorldMap(){
 }
 
 
+type Airport = { id:string; name:string; city:string; country:string; iata:string; icao:string; lat:number; lon:number; elevationFt:number|null; scheduled:boolean }
+
+const AIRPORTS_CSV_URL = 'https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv'
+
+function parseAirportCsv(csv:string): Airport[] {
+ const rows:string[][]=[]; let row:string[]=[]; let field=''; let quoted=false
+ for(let i=0;i<csv.length;i++){const ch=csv[i]
+  if(quoted){if(ch==='"'&&csv[i+1]==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
+  else if(ch==='"')quoted=true
+  else if(ch===','){row.push(field);field=''}
+  else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\\r')field+=ch
+ }
+ if(field||row.length){row.push(field);rows.push(row)}
+ const header=rows.shift()??[]; const ix=(key:string)=>header.indexOf(key)
+ const get=(r:string[],key:string)=>r[ix(key)]??''
+ return rows.filter(r=>get(r,'type')==='large_airport').map(r=>({
+  id:get(r,'id'),name:get(r,'name'),city:get(r,'municipality'),country:get(r,'iso_country'),
+  iata:get(r,'iata_code'),icao:get(r,'icao_code')||get(r,'ident'),
+  lat:Number(get(r,'latitude_deg')),lon:Number(get(r,'longitude_deg')),
+  elevationFt:get(r,'elevation_ft')?Number(get(r,'elevation_ft')):null,
+  scheduled:get(r,'scheduled_service')==='yes'
+ })).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon))
+}
+
+function AirportSearch({label,value,airports,onChange}:{label:string;value:string;airports:Airport[];onChange:(code:string)=>void}){
+ const [query,setQuery]=useState('')
+ const [open,setOpen]=useState(false)
+ const selected=airports.find(a=>a.iata===value)
+ const results=useMemo(()=>{const q=query.trim().toLowerCase();if(!q)return airports.filter(a=>a.scheduled&&a.iata).slice(0,12);return airports.filter(a=>a.iata&&(a.iata.toLowerCase().includes(q)||a.icao.toLowerCase().includes(q)||a.name.toLowerCase().includes(q)||a.city.toLowerCase().includes(q)||a.country.toLowerCase().includes(q))).slice(0,18)},[airports,query])
+ return <label className="flightdeck-airport-picker"><span>{label}</span><div className="flightdeck-airport-input-wrap"><Search size={14}/><input value={open?query:(selected?\`\${selected.iata} · \${selected.city||selected.name}\`:value)} placeholder="Search airport, city or code" onFocus={()=>{setQuery('');setOpen(true)}} onChange={e=>{setQuery(e.target.value);setOpen(true)}} onBlur={()=>window.setTimeout(()=>setOpen(false),160)} aria-label={label}/></div>{open&&<div className="flightdeck-airport-results">{results.length?results.map(a=><button type="button" key={a.id} onMouseDown={e=>e.preventDefault()} onClick={()=>{onChange(a.iata);setQuery('');setOpen(false)}}><strong>{a.iata||a.icao}</strong><span><b>{a.name}</b><small>{[a.city,a.country].filter(Boolean).join(', ')} · {a.icao}</small></span></button>):<p>No matching large airports found.</p>}</div>}</label>
+}
+
 function FlightDeck(){
  const [section,setSection]=useState<'plan'|'route'|'airports'|'tracking'|'journey'>('plan')
- const [from,setFrom]=useState('JFK')
- const [to,setTo]=useState('LHR')
- const [date,setDate]=useState(dateInput(new Date()))
- const [flightNumber,setFlightNumber]=useState('')
+ const [from,setFrom]=useState('JFK'); const [to,setTo]=useState('LHR')
+ const [date,setDate]=useState(dateInput(new Date())); const [flightNumber,setFlightNumber]=useState('')
  const [tripType,setTripType]=useState<'oneway'|'return'|'multileg'>('oneway')
  const [showAdvanced,setShowAdvanced]=useState(false)
+ const [airports,setAirports]=useState<Airport[]>([]); const [loadingAirports,setLoadingAirports]=useState(true); const [airportError,setAirportError]=useState('')
+ const [directoryQuery,setDirectoryQuery]=useState('')
+ useEffect(()=>{const controller=new AbortController();fetch(AIRPORTS_CSV_URL,{signal:controller.signal}).then(r=>{if(!r.ok)throw new Error('Airport data could not be loaded');return r.text()}).then(csv=>setAirports(parseAirportCsv(csv))).catch(e=>{if(e.name!=='AbortError')setAirportError('Could not load the global airport directory. Check your connection and try again.')}).finally(()=>setLoadingAirports(false));return()=>controller.abort()},[])
+ const directoryResults=useMemo(()=>{const q=directoryQuery.trim().toLowerCase();return airports.filter(a=>!q||[a.iata,a.icao,a.name,a.city,a.country].some(v=>v.toLowerCase().includes(q))).slice(0,80)},[airports,directoryQuery])
  const tabs=[{id:'plan',label:'Plan',icon:Route},{id:'route',label:'Route',icon:MapPin},{id:'airports',label:'Airports',icon:CloudSun},{id:'tracking',label:'Tracking',icon:Radio},{id:'journey',label:'Journey',icon:CalendarDays}] as const
- const airportOptions=[['JFK','New York · John F. Kennedy'],['LHR','London · Heathrow'],['DEL','Delhi · Indira Gandhi'],['DXB','Dubai International'],['SIN','Singapore Changi'],['HND','Tokyo Haneda'],['LAX','Los Angeles International'],['FRA','Frankfurt Airport'],['SYD','Sydney Kingsford Smith'],['ORD','Chicago O’Hare']]
  return <section className="flightdeck">
   <div className="flightdeck-hero"><div className="flightdeck-hero-copy"><div className="flightdeck-kicker"><span className="flightdeck-live-dot"/> TIMESHiFT AVIATION WORKSPACE</div><h1>Flight Deck</h1><p>Plan the journey. Understand the route. Stay ahead of every time zone.</p><div className="flightdeck-tags"><span><Route size={13}/> Route intelligence</span><span><Clock3 size={13}/> Local-time aware</span><span><CloudSun size={13}/> Airport conditions</span></div></div><div className="flightdeck-hero-art"><div className="flightdeck-orbit orbit-one"/><div className="flightdeck-orbit orbit-two"/><Plane size={54} strokeWidth={1.15}/><span className="flightdeck-art-label">FLIGHT<br/>OPERATIONS</span></div></div>
   <nav className="flightdeck-tabs" aria-label="Flight Deck sections">{tabs.map(tab=>{const Icon=tab.icon;return <button key={tab.id} className={section===tab.id?'active':''} onClick={()=>setSection(tab.id)}><Icon size={16}/>{tab.label}</button>})}</nav>
-  {section==='plan'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">JOURNEY BUILDER</div><h2>Where are you flying?</h2><p>Start with your airports. We'll build the planning tools around your route.</p></div><span className="flightdeck-step">01 / 05</span></div>
+  {section==='plan'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">JOURNEY BUILDER</div><h2>Where are you flying?</h2><p>Search 1,000+ large airports worldwide by airport, city or code.</p></div><span className="flightdeck-step">01 / 05</span></div>
    <div className="flightdeck-trip-types"><button className={tripType==='oneway'?'active':''} onClick={()=>setTripType('oneway')}>One way</button><button className={tripType==='return'?'active':''} onClick={()=>setTripType('return')}>Return</button><button className={tripType==='multileg'?'active':''} onClick={()=>setTripType('multileg')}>Multi-city</button></div>
-   <div className="flightdeck-route-form"><label><span><Plane size={13}/> FROM AIRPORT</span><select value={from} onChange={e=>setFrom(e.target.value)}>{airportOptions.map(([code,label])=><option value={code} key={code}>{code} · {label}</option>)}</select></label><div className="flightdeck-route-arrow"><ArrowLeftRight size={17}/></div><label><span><MapPin size={13}/> TO AIRPORT</span><select value={to} onChange={e=>setTo(e.target.value)}>{airportOptions.map(([code,label])=><option value={code} key={code}>{code} · {label}</option>)}</select></label><label className="flightdeck-date-field"><span><CalendarDays size={13}/> DEPARTURE DATE</span><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></div>
-   <div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>setShowAdvanced(v=>!v)}>{showAdvanced?'Hide':'Show'} planning options <span>{showAdvanced?'−':'+'}</span></button><button className="flightdeck-primary" disabled={from===to||!date} onClick={()=>setSection('route')}>Build flight plan <ArrowUpRight size={16}/></button></div>
+   <div className="flightdeck-route-form"><AirportSearch label="FROM AIRPORT" value={from} airports={airports} onChange={setFrom}/><div className="flightdeck-route-arrow"><ArrowLeftRight size={17}/></div><AirportSearch label="TO AIRPORT" value={to} airports={airports} onChange={setTo}/><label className="flightdeck-date-field"><span><CalendarDays size={13}/> DEPARTURE DATE</span><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></div>
+   {loadingAirports&&<p className="flightdeck-data-status">Loading global large-airport directory…</p>}{airportError&&<p className="flightdeck-data-error">{airportError}</p>}
+   <div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>setShowAdvanced(v=>!v)}>{showAdvanced?'Hide':'Show'} planning options <span>{showAdvanced?'−':'+'}</span></button><button className="flightdeck-primary" disabled={from===to||!date||!airports.length} onClick={()=>setSection('route')}>Build flight plan <ArrowUpRight size={16}/></button></div>
    {showAdvanced&&<div className="flightdeck-advanced-panel"><label>Flight number (optional)<input placeholder="e.g. BA117" value={flightNumber} onChange={e=>setFlightNumber(e.target.value.toUpperCase())}/></label><p>We'll use this later to connect your planned journey with available flight-tracking data.</p></div>}
    <div className="flightdeck-feature-grid"><article><span className="flightdeck-feature-icon"><Gauge size={18}/></span><div><b>Route & distance</b><p>Great-circle distance, route overview and journey geography.</p></div><span className="flightdeck-coming">COMING IN STEP 3</span></article><article><span className="flightdeck-feature-icon"><Clock3 size={18}/></span><div><b>Time intelligence</b><p>Local departure, arrival, UTC offsets and date-line changes.</p></div><span className="flightdeck-coming">COMING IN STEP 4</span></article><article><span className="flightdeck-feature-icon"><CloudSun size={18}/></span><div><b>Airport conditions</b><p>Weather reports and forecast context for your airports.</p></div><span className="flightdeck-coming">COMING IN STEP 6</span></article><article><span className="flightdeck-feature-icon"><Radio size={18}/></span><div><b>Live aircraft data</b><p>Aircraft positions and tracking data when available.</p></div><span className="flightdeck-coming">COMING IN STEP 8</span></article></div>
-  </div>:<div className="flightdeck-placeholder"><span className="flightdeck-placeholder-icon">{section==='route'?<Route/>:section==='airports'?<CloudSun/>:section==='tracking'?<Radio/>:<CalendarDays/>}</span><div className="section-kicker">FLIGHT DECK MODULE</div><h2>{tabs.find(t=>t.id===section)?.label}</h2><p>This workspace is reserved for the next build stage. Your Flight Deck navigation and layout are ready.</p><button className="flightdeck-primary" onClick={()=>setSection('plan')}>Back to journey builder</button></div>}
+  </div>:section==='airports'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">GLOBAL DIRECTORY</div><h2>Large airports worldwide</h2><p>{loadingAirports?'Loading airport records…':`\${airports.length.toLocaleString()} large airports in the directory`}</p></div><span className="flightdeck-step">AIRPORTS</span></div><div className="flightdeck-directory-search"><Search size={16}/><input value={directoryQuery} onChange={e=>setDirectoryQuery(e.target.value)} placeholder="Search by airport, city, country, IATA or ICAO code"/></div><div className="flightdeck-directory-list">{directoryResults.map(a=><button key={a.id} onClick={()=>{setFrom(a.iata||a.icao);setSection('plan')}}><span className="flightdeck-directory-code">{a.iata||a.icao}</span><span><b>{a.name}</b><small>{[a.city,a.country].filter(Boolean).join(', ')} · {a.icao}</small></span><ArrowUpRight size={15}/></button>)}{!loadingAirports&&!directoryResults.length&&<p>No large airports match that search.</p>}</div>{airportError&&<p className="flightdeck-data-error">{airportError}</p>}</div>:<div className="flightdeck-placeholder"><span className="flightdeck-placeholder-icon">{section==='route'?<Route/>:section==='tracking'?<Radio/>:<CalendarDays/>}</span><div className="section-kicker">FLIGHT DECK MODULE</div><h2>{tabs.find(t=>t.id===section)?.label}</h2><p>This workspace is reserved for the next build stage. Your Flight Deck navigation and layout are ready.</p><button className="flightdeck-primary" onClick={()=>setSection('plan')}>Back to journey builder</button></div>}
  </section>
 }
