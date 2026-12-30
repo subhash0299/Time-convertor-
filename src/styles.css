@@ -193,3 +193,26 @@
 .flightdeck-route-note{margin:10px 2px 0;color:#8298b5;font-size:9px;line-height:1.6}
 @media(max-width:650px){.flightdeck-route-stats{grid-template-columns:1fr 1fr}.flightdeck-route-stats article:first-child{grid-column:1/-1}.flightdeck-route-map{height:360px}}
 @media(max-width:420px){.flightdeck-route-stats{grid-template-columns:1fr}.flightdeck-route-stats article:first-child{grid-column:auto}.flightdeck-route-map{height:310px}}
+
+/* Flight duration and destination-local time intelligence */
+.flightdeck-time-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.flightdeck-time-field>span{display:flex;align-items:center;gap:6px;color:#90a8c8;font-size:9px;font-weight:750;letter-spacing:.65px}
+.flightdeck-time-field input{width:100%;height:43px;min-width:0;padding:0 10px;border:1px solid #ffffff20;border-radius:8px;outline:none;background:#0b1727;color:#e7effc;color-scheme:dark;font:600 11px inherit}
+.flightdeck-time-field input:focus{border-color:#6f9fd0;box-shadow:0 0 0 3px #6f9fd022}
+.flightdeck-time-summary{margin:14px 0;padding:17px;border:1px solid #ffffff1c;border-radius:12px;background:linear-gradient(145deg,#14243a,#0e1a2b)}
+.flightdeck-time-summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #ffffff14}
+.flightdeck-time-summary-head>div{display:flex;flex-direction:column;gap:5px}
+.flightdeck-time-summary-head>div>span,.flightdeck-time-columns article>span{color:#89a2c3;font-size:8px;font-weight:800;letter-spacing:.9px}
+.flightdeck-time-summary-head strong{color:#f0f6ff;font:750 25px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.flightdeck-estimate-tag{padding:6px 8px;border:1px solid #d5aa6544;border-radius:6px;background:#49351d55;color:#e7c58c;font-size:8px;font-weight:800;letter-spacing:.6px}
+.flightdeck-time-columns{display:grid;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr);align-items:center;gap:12px;padding:17px 0 12px}
+.flightdeck-time-columns article{display:flex;flex-direction:column;gap:5px;min-width:0}
+.flightdeck-time-columns article strong{color:#f0f6ff;font:750 30px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.flightdeck-time-columns article b{color:#c4d4e9;font-size:10px;font-weight:650}
+.flightdeck-time-columns article small{overflow-wrap:anywhere;color:#8299b8;font-size:9px}
+.flightdeck-time-arrow{display:flex;flex-direction:column;align-items:center;gap:6px;color:#82a9d0}
+.flightdeck-time-arrow small{color:#a3b9d4;font-size:9px;white-space:nowrap}
+.flightdeck-time-summary>p{margin:4px 0 0;color:#8095b1;font-size:9px;line-height:1.6}
+@media(min-width:761px){.flightdeck-route-form{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) minmax(135px,.65fr) minmax(120px,.55fr)}}
+@media(max-width:760px){.flightdeck-route-form{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}.flightdeck-time-field{grid-column:1/-1}}
+@media(max-width:520px){.flightdeck-time-columns{grid-template-columns:1fr;gap:13px}.flightdeck-time-arrow{flex-direction:row;justify-content:flex-start}.flightdeck-time-columns article strong{font-size:27px}}
