@@ -206,8 +206,8 @@ function parseAirportCsv(csv:string): Airport[] {
   if(quoted){if(ch==='"'&&csv[i+1]==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
   else if(ch==='"')quoted=true
   else if(ch===','){row.push(field);field=''}
-  else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}
-  else if(ch!=='\\r')field+=ch
+  else if(ch==='\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\r')field+=ch
  }
  if(field||row.length){row.push(field);rows.push(row)}
  const header=rows.shift()??[]; const ix=(key:string)=>header.indexOf(key)
