@@ -91,15 +91,37 @@ function WorldClock(){
   const [adding,setAdding]=useState(false)
   const [favorites,setFavorites]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('timeshift-favorite-cities')||'[]') as string[]}catch{return []}})
   const [favoritesOnly,setFavoritesOnly]=useState(false)
+  const [cloudSyncReady,setCloudSyncReady]=useState(false)
+  const [cloudSyncStatus,setCloudSyncStatus]=useState<'checking'|'synced'|'guest'|'error'>('checking')
   useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{localStorage.setItem('timeshift-favorite-cities',JSON.stringify(favorites))},[favorites])
+  useEffect(()=>{
+    let active=true
+    fetch('/api/worldclock/favorites',{credentials:'include'})
+      .then(async response=>{
+        if(response.status===401){if(active)setCloudSyncStatus('guest');return null}
+        if(!response.ok)throw new Error('Could not load cloud favourites')
+        return response.json() as Promise<{favorites:string[]}>
+      })
+      .then(data=>{if(active&&data){setFavorites(data.favorites);setCloudSyncReady(true);setCloudSyncStatus('synced')}})
+      .catch(()=>{if(active)setCloudSyncStatus('error')})
+    return()=>{active=false}
+  },[])
+  useEffect(()=>{
+    if(!cloudSyncReady)return
+    let active=true
+    fetch('/api/worldclock/favorites',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({favorites})})
+      .then(response=>{if(active)setCloudSyncStatus(response.ok?'synced':'error')})
+      .catch(()=>{if(active)setCloudSyncStatus('error')})
+    return()=>{active=false}
+  },[favorites,cloudSyncReady])
   const toggleFavorite=(code:string)=>setFavorites(prev=>prev.includes(code)?prev.filter(item=>item!==code):[...prev,code])
   const normalizedQuery=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()
   const available=allCities.filter(c=>!selected.includes(c.code)&&`${c.name} ${c.country} ${c.code} ${c.zone}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalizedQuery)).sort((a,b)=>a.name.localeCompare(b.name))
   const uniqueSelected=selected.map(code=>cities.find(c=>c.code===code)).filter((c):c is City=>Boolean(c))
   const visibleCities=uniqueSelected.filter(city=>!favoritesOnly||favorites.includes(city.code)).sort((a,b)=>Number(favorites.includes(b.code))-Number(favorites.includes(a.code))||a.name.localeCompare(b.name))
   return <section className="world-clock">
-    <div className="world-head"><div><div className="section-kicker">LIVE WORLD TIME</div><h2>Your world, at a glance</h2><p>Keep track of local time across your favourite cities.</p></div><div className="world-head-actions"><button className={favoritesOnly?'favorite-filter active':'favorite-filter'} onClick={()=>setFavoritesOnly(v=>!v)} aria-pressed={favoritesOnly}><Star size={14} fill={favoritesOnly?'currentColor':'none'}/> Favourites {favorites.length>0&&<span>{favorites.length}</span>}</button><button className="add-city-btn" onClick={()=>{setAdding(!adding);setQuery('')}}><Plus size={16}/> Add city</button></div></div>
+    <div className="world-head"><div><div className="section-kicker">LIVE WORLD TIME</div><h2>Your world, at a glance</h2><p>Keep track of local time across your favourite cities.</p><span className={`world-sync-status ${cloudSyncStatus}`}>{cloudSyncStatus==='synced'?'Synced to your account':cloudSyncStatus==='guest'?'Saved on this device':cloudSyncStatus==='error'?'Cloud sync unavailable':'Checking saved favourites…'}</span></div><div className="world-head-actions"><button className={favoritesOnly?'favorite-filter active':'favorite-filter'} onClick={()=>setFavoritesOnly(v=>!v)} aria-pressed={favoritesOnly}><Star size={14} fill={favoritesOnly?'currentColor':'none'}/> Favourites {favorites.length>0&&<span>{favorites.length}</span>}</button><button className="add-city-btn" onClick={()=>{setAdding(!adding);setQuery('')}}><Plus size={16}/> Add city</button></div></div>
     {adding&&<div className="add-city-panel"><div className="city-search"><Search size={15}/><input autoFocus aria-label="Search all cities and airports" placeholder="Search all cities, countries, time zones or airport codes…" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" aria-label="Close add city" onClick={()=>setAdding(false)}><X size={14}/></button></div><div className="add-city-results"><div className="world-search-count">{available.length} matching cities</div>{available.map(c=><button key={c.code} onClick={()=>{setSelected(prev=>[...prev,c.code]);setAdding(false);setQuery('')}}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country}</small></span><Plus size={15}/></button>)}{available.length===0&&<div className="no-cities">No cities found, or all matching cities are already added.</div>}</div></div>}
     <div className="world-grid">{visibleCities.map(city=><article className="world-card" key={city.code}><div className="world-card-top"><span className="world-code">{city.code}</span><div className="world-card-actions"><button className={favorites.includes(city.code)?'favorite-city active':'favorite-city'} aria-label={favorites.includes(city.code)?'Remove '+city.name+' from favourites':'Add '+city.name+' to favourites'} title={favorites.includes(city.code)?'Remove favourite':'Add to favourites'} onClick={()=>toggleFavorite(city.code)}><Star size={15} fill={favorites.includes(city.code)?'currentColor':'none'}/></button><button className="remove-city" aria-label={`Remove ${city.name}`} onClick={()=>setSelected(prev=>prev.filter(code=>code!==city.code))}><Trash2 size={14}/></button></div></div><div className="world-city-name">{city.name}</div><div className="world-country">{city.country}</div><div className="world-time">{new Intl.DateTimeFormat('en-GB',{timeZone:city.zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now)}</div><div className="world-date">{new Intl.DateTimeFormat('en',{timeZone:city.zone,weekday:'long',month:'short',day:'numeric',year:'numeric'}).format(now)}</div><div className="world-card-bottom"><span>{offsetAt(now,city.zone)}</span><span>{new Intl.DateTimeFormat('en',{timeZone:city.zone,hour:'numeric',hour12:true}).format(now).toLowerCase().includes('am')?'Morning':new Intl.DateTimeFormat('en',{timeZone:city.zone,hour:'numeric',hour12:true}).format(now).toLowerCase().includes('pm')?'Afternoon':'Local time'}</span></div></article>)}</div>
     {favoritesOnly&&visibleCities.length===0&&<div className="empty-world"><Star size={25}/><strong>No favourite cities on your clock</strong><span>Tap the star on a city card to save it here.</span><button className="add-city-btn" onClick={()=>setFavoritesOnly(false)}>Show all cities</button></div>}
