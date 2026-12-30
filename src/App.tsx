@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { cityCoordinates } from './data/cityCoordinates'
-import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star } from 'lucide-react'
+import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, Gauge, ArrowUpRight } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
 const cities: City[] = [
@@ -49,7 +49,7 @@ export default function App(){
   const sourceZone=mode==='utc'?'Etc/UTC':from.zone
   const sourceName=mode==='utc'?'UTC':from.name
   const [copied,setCopied]=useState(false)
-  const [page,setPage]=useState<'converter'|'worldclock'|'meeting'|'map'>('converter')
+  const [page,setPage]=useState<'converter'|'worldclock'|'meeting'|'map'|'flightdeck'>('converter')
   const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
   const result=useMemo(()=>{try{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return new Date();return wallTimeToUtc(date,time,sourceZone)}catch{return new Date()}},[date,time,sourceZone])
   const fromOffset=offsetAt(result,sourceZone),toOffset=offsetAt(result,to.zone)
@@ -64,7 +64,7 @@ export default function App(){
   const reset=()=>{const d=new Date();setFrom(initialCity);setTo(cities.find(c=>c.code==='LHR')!);setDate(dateInput(d));setTime(timeInput(d));setFormat('12')}
   const copy=async()=>{try{await navigator.clipboard.writeText(`${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`);setCopied(true);window.setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}}
   return <main className="page">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button><button className={page==='meeting'?'active':''} onClick={()=>setPage('meeting')}>Meeting Planner</button><button className={page==='map'?'active':''} onClick={()=>setPage('map')}>World Map</button></nav><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><nav className="main-nav"><button className={page==='converter'?'active':''} onClick={()=>setPage('converter')}>Converter</button><button className={page==='worldclock'?'active':''} onClick={()=>setPage('worldclock')}>World Clock</button><button className={page==='meeting'?'active':''} onClick={()=>setPage('meeting')}>Meeting Planner</button><button className={page==='map'?'active':''} onClick={()=>setPage('map')}>World Map</button><button className={page==='flightdeck'?'active':''} onClick={()=>setPage('flightdeck')}>Flight Deck</button></nav><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
     <section className="hero"><div className="eyebrow"><Sparkles size={14}/> WORLD TIME CONVERTER</div><h1>Every time zone.<br/><span>One clear answer.</span></h1><p className="intro">Plan across cities without doing the timezone math. Pick a time, choose two places, and you're set.</p></section>
     {page==='converter'?<section className="converter" aria-label="Time zone converter">
       <div className="card-head"><div><div className="section-kicker">TIME ZONE CONVERTER</div><h2>Convert a time</h2></div><button className="reset-btn" onClick={reset}><RotateCcw size={14}/> Reset</button></div>
@@ -74,7 +74,7 @@ export default function App(){
       <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{validTime?timeLabel(result,to.zone,format):'--:--'}</div><div className="result-date">{dateLabel(result,to.zone)}</div>{validTime&&<div className={`date-difference ${dayStatusClass}`}><span className="date-difference-dot"/>{dayStatus}<span className="date-difference-detail">{dayDifference===0?"Source and destination share the same date":dayDifference>0?`${to.name} is ${dayDifference} calendar day${dayDifference===1?"":"s"} ahead`:`${to.name} is ${Math.abs(dayDifference)} calendar day${Math.abs(dayDifference)===1?"":"s"} behind`}</span></div>}<div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
       <div className="offset-line"><span>{sourceName} <b>{fromOffset}</b></span><span className="offset-dash"/><span>{to.name} <b>{toOffset}</b></span></div>
       {(dstChanges.source||dstChanges.destination)&&<div className="dst-alert"><div className="dst-alert-title"><Clock3 size={14}/> Upcoming daylight-saving change</div><div className="dst-alert-items">{dstChanges.source&&<span><b>{sourceName}</b> · {dstChanges.source.label}: {dstChanges.source.from} → {dstChanges.source.to}</span>}{dstChanges.destination&&<span><b>{to.name}</b> · {dstChanges.destination.label}: {dstChanges.destination.from} → {dstChanges.destination.to}</span>}</div></div>}
-    </section>:page==='worldclock'?<WorldClock />:page==='meeting'?<MeetingPlanner />:<WorldMap />}<footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
+    </section>:page==='worldclock'?<WorldClock />:page==='meeting'?<MeetingPlanner />:page==='map'?<WorldMap />:<FlightDeck />}<footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
   </main>
 }
 function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city:City)=>void}){
@@ -192,5 +192,29 @@ function WorldMap(){
     <div className="map-city-list">{mapped.filter(c=>c.code!==city.code).slice(0,10).map(c=><button key={c.code} onClick={()=>setActive(c.code)}><span>{c.name}</span><strong>{new Intl.DateTimeFormat('en-GB',{timeZone:c.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}</strong></button>)}</div>
    </aside>
   </div>
+ </section>
+}
+
+
+function FlightDeck(){
+ const [section,setSection]=useState<'plan'|'route'|'airports'|'tracking'|'journey'>('plan')
+ const [from,setFrom]=useState('JFK')
+ const [to,setTo]=useState('LHR')
+ const [date,setDate]=useState(dateInput(new Date()))
+ const [flightNumber,setFlightNumber]=useState('')
+ const [tripType,setTripType]=useState<'oneway'|'return'|'multileg'>('oneway')
+ const [showAdvanced,setShowAdvanced]=useState(false)
+ const tabs=[{id:'plan',label:'Plan',icon:Route},{id:'route',label:'Route',icon:MapPin},{id:'airports',label:'Airports',icon:CloudSun},{id:'tracking',label:'Tracking',icon:Radio},{id:'journey',label:'Journey',icon:CalendarDays}] as const
+ const airportOptions=[['JFK','New York · John F. Kennedy'],['LHR','London · Heathrow'],['DEL','Delhi · Indira Gandhi'],['DXB','Dubai International'],['SIN','Singapore Changi'],['HND','Tokyo Haneda'],['LAX','Los Angeles International'],['FRA','Frankfurt Airport'],['SYD','Sydney Kingsford Smith'],['ORD','Chicago O’Hare']]
+ return <section className="flightdeck">
+  <div className="flightdeck-hero"><div className="flightdeck-hero-copy"><div className="flightdeck-kicker"><span className="flightdeck-live-dot"/> TIMESHiFT AVIATION WORKSPACE</div><h1>Flight Deck</h1><p>Plan the journey. Understand the route. Stay ahead of every time zone.</p><div className="flightdeck-tags"><span><Route size={13}/> Route intelligence</span><span><Clock3 size={13}/> Local-time aware</span><span><CloudSun size={13}/> Airport conditions</span></div></div><div className="flightdeck-hero-art"><div className="flightdeck-orbit orbit-one"/><div className="flightdeck-orbit orbit-two"/><Plane size={54} strokeWidth={1.15}/><span className="flightdeck-art-label">FLIGHT<br/>OPERATIONS</span></div></div>
+  <nav className="flightdeck-tabs" aria-label="Flight Deck sections">{tabs.map(tab=>{const Icon=tab.icon;return <button key={tab.id} className={section===tab.id?'active':''} onClick={()=>setSection(tab.id)}><Icon size={16}/>{tab.label}</button>})}</nav>
+  {section==='plan'?<div className="flightdeck-content"><div className="flightdeck-section-heading"><div><div className="section-kicker">JOURNEY BUILDER</div><h2>Where are you flying?</h2><p>Start with your airports. We'll build the planning tools around your route.</p></div><span className="flightdeck-step">01 / 05</span></div>
+   <div className="flightdeck-trip-types"><button className={tripType==='oneway'?'active':''} onClick={()=>setTripType('oneway')}>One way</button><button className={tripType==='return'?'active':''} onClick={()=>setTripType('return')}>Return</button><button className={tripType==='multileg'?'active':''} onClick={()=>setTripType('multileg')}>Multi-city</button></div>
+   <div className="flightdeck-route-form"><label><span><Plane size={13}/> FROM AIRPORT</span><select value={from} onChange={e=>setFrom(e.target.value)}>{airportOptions.map(([code,label])=><option value={code} key={code}>{code} · {label}</option>)}</select></label><div className="flightdeck-route-arrow"><ArrowLeftRight size={17}/></div><label><span><MapPin size={13}/> TO AIRPORT</span><select value={to} onChange={e=>setTo(e.target.value)}>{airportOptions.map(([code,label])=><option value={code} key={code}>{code} · {label}</option>)}</select></label><label className="flightdeck-date-field"><span><CalendarDays size={13}/> DEPARTURE DATE</span><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></div>
+   <div className="flightdeck-form-footer"><button className="flightdeck-advanced" onClick={()=>setShowAdvanced(v=>!v)}>{showAdvanced?'Hide':'Show'} planning options <span>{showAdvanced?'−':'+'}</span></button><button className="flightdeck-primary" disabled={from===to||!date} onClick={()=>setSection('route')}>Build flight plan <ArrowUpRight size={16}/></button></div>
+   {showAdvanced&&<div className="flightdeck-advanced-panel"><label>Flight number (optional)<input placeholder="e.g. BA117" value={flightNumber} onChange={e=>setFlightNumber(e.target.value.toUpperCase())}/></label><p>We'll use this later to connect your planned journey with available flight-tracking data.</p></div>}
+   <div className="flightdeck-feature-grid"><article><span className="flightdeck-feature-icon"><Gauge size={18}/></span><div><b>Route & distance</b><p>Great-circle distance, route overview and journey geography.</p></div><span className="flightdeck-coming">COMING IN STEP 3</span></article><article><span className="flightdeck-feature-icon"><Clock3 size={18}/></span><div><b>Time intelligence</b><p>Local departure, arrival, UTC offsets and date-line changes.</p></div><span className="flightdeck-coming">COMING IN STEP 4</span></article><article><span className="flightdeck-feature-icon"><CloudSun size={18}/></span><div><b>Airport conditions</b><p>Weather reports and forecast context for your airports.</p></div><span className="flightdeck-coming">COMING IN STEP 6</span></article><article><span className="flightdeck-feature-icon"><Radio size={18}/></span><div><b>Live aircraft data</b><p>Aircraft positions and tracking data when available.</p></div><span className="flightdeck-coming">COMING IN STEP 8</span></article></div>
+  </div>:<div className="flightdeck-placeholder"><span className="flightdeck-placeholder-icon">{section==='route'?<Route/>:section==='airports'?<CloudSun/>:section==='tracking'?<Radio/>:<CalendarDays/>}</span><div className="section-kicker">FLIGHT DECK MODULE</div><h2>{tabs.find(t=>t.id===section)?.label}</h2><p>This workspace is reserved for the next build stage. Your Flight Deck navigation and layout are ready.</p><button className="flightdeck-primary" onClick={()=>setSection('plan')}>Back to journey builder</button></div>}
  </section>
 }
