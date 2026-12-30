@@ -526,6 +526,7 @@ function AuthWidget(){
           <label>Password<input type="password" autoComplete={view==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters"/></label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':view==='login'?'Log in':'Create account'} <LogIn size={15}/></button>
+          {view==='login'&&<button type="button" className="auth-action" onClick={()=>{setVerificationPending(true);setError('')}}>Resend verification email</button>}
         </form>}
         {verificationPending&&<div className="auth-form"><button className="auth-submit" type="button" onClick={resendVerification} disabled={busy}>{busy?'Sending…':'Resend verification email'}</button><button type="button" className="auth-action" onClick={()=>{setVerificationPending(false);setView('login');setError('')}}>Back to log in</button></div>}
         {error&&verificationPending&&<p className="auth-error" role="alert">{error}</p>}
