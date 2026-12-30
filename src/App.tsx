@@ -64,7 +64,7 @@ function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city
 
 function WorldClock(){
   const [now,setNow]=useState(()=>new Date())
-  const [selected,setSelected]=useState<string[]>(['DEL','LHR','JFK','HND'])
+  const [selected,setSelected]=useState<string[]>(['DEL','LHR'])
   const [query,setQuery]=useState('')
   const [adding,setAdding]=useState(false)
   useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
