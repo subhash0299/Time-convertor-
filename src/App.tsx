@@ -222,7 +222,7 @@ function WorldMap(){
 
 type Airport = { id:string; name:string; city:string; country:string; iata:string; icao:string; lat:number; lon:number; elevationFt:number|null; scheduled:boolean }
 
-const AIRPORTS_CSV_URL = 'https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv'
+const AIRPORTS_CSV_URL = '/airports-large.csv'
 
 function parseAirportCsv(csv:string): Airport[] {
  const rows:string[][]=[]; let row:string[]=[]; let field=''; let quoted=false
