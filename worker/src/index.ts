@@ -12,9 +12,10 @@ async function sendMailerooEmail(env: Env, to: string, subject: string, heading:
     throw new Error("MAILEROO_API_KEY is not configured.");
   }
 
-  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  const htmlEntities: Record<string, string> = {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character] || character);
+  };
+  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEntities[character] ?? character);
   const safeUrl = escapeHtml(actionUrl);
   const html = `<!doctype html><html><body style="margin:0;background:#f3f5f9;font-family:Arial,sans-serif;color:#172033;padding:32px 16px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:32px"><p style="margin:0 0 24px;color:#64748b;font-size:12px;font-weight:bold;letter-spacing:2px">TIMESHIFT</p><h1 style="font-size:24px;margin:0 0 16px">${escapeHtml(heading)}</h1><p style="font-size:15px;line-height:1.6;color:#475569">${escapeHtml(message)}</p><p style="margin:28px 0"><a href="${safeUrl}" style="display:inline-block;background:#172b4d;color:#fff;text-decoration:none;padding:13px 20px;border-radius:8px;font-weight:bold">${escapeHtml(actionLabel)}</a></p><p style="font-size:12px;line-height:1.6;color:#64748b">If the button does not work, copy and paste this link into your browser:<br><a href="${safeUrl}" style="color:#315d9b;word-break:break-all">${safeUrl}</a></p><hr style="border:0;border-top:1px solid #e5e9f0;margin:28px 0"><p style="font-size:12px;color:#94a3b8">If you did not request this, you can safely ignore this email.</p></div></body></html>`;
   const plain = `TIMESHIFT\\n\\n${heading}\\n\\n${message}\\n\\n${actionLabel}: ${actionUrl}\\n\\nIf you did not request this, you can safely ignore this email.`;
