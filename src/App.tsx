@@ -432,6 +432,21 @@ function AuthWidget(){
   const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [verificationPending,setVerificationPending]=useState(false);
+
+  const resendVerification=async()=>{
+    setBusy(true);setError('');setNotice('');
+    try{
+      const response=await fetch('/api/auth/send-verification-email',{
+        method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email,callbackURL:window.location.origin}),
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data?.message||data?.error||'Unable to resend the verification email.');
+      setNotice('A new verification link has been sent.');
+    }catch(err){setError(err instanceof Error?err.message:'Unable to resend the verification email.');}
+    finally{setBusy(false);}
+  };
 
   useEffect(()=>{
     if(!notice)return;
@@ -457,14 +472,28 @@ function AuthWidget(){
         body:JSON.stringify(view==='login'?{email,password}:{name,email,password}),
       });
       const data=await response.json().catch(()=>({}));
-      if(!response.ok){setError(data?.message||data?.error||'Unable to complete your request. Please try again.');return;}
+      if(!response.ok){
+        const message=data?.message||data?.error||'Unable to complete your request. Please try again.';
+        if(view==='login'&&(response.status===403||String(message).toLowerCase().includes('verify'))){
+          setVerificationPending(true);
+          setError('Please verify your email address. We can send you a fresh verification link.');
+        }else setError(message);
+        return;
+      }
+      if(view==='signup'){
+        setVerificationPending(true);
+        setPassword('');
+        setError('');
+        setNotice('Verification email sent. Check your inbox.');
+        return;
+      }
       if(data?.user)setUser(data.user);
       else{
         const sessionResponse=await fetch('/api/auth/get-session',{credentials:'include'});
         const sessionData=await sessionResponse.json().catch(()=>null);
         setUser(sessionData?.user??null);
       }
-      setOpen(false);setPassword('');setNotice(view==='signup'?'Your account has been created.':'Welcome back.');
+      setOpen(false);setPassword('');setVerificationPending(false);setNotice('Welcome back.');
     }catch{setError('Could not reach the account service. Please try again.');}
     finally{setBusy(false);}
   };
@@ -488,16 +517,18 @@ function AuthWidget(){
         <button type="button" className="auth-close" onClick={()=>setOpen(false)} aria-label="Close">×</button>
         <div className="auth-dialog-mark"><Globe2 size={22}/></div>
         <div className="section-kicker">YOUR TIMESHiFT ACCOUNT</div>
-        <h2 id="auth-title">{view==='login'?'Welcome back':'Create your account'}</h2>
-        <p className="auth-subtitle">{view==='login'?'Sign in to access your saved TimeShift settings.':'Save your preferences and access them across devices.'}</p>
-        <div className="auth-tabs"><button type="button" className={view==='login'?'active':''} onClick={()=>{setView('login');setError('')}}>Log in</button><button type="button" className={view==='signup'?'active':''} onClick={()=>{setView('signup');setError('')}}>Create account</button></div>
-        <form onSubmit={submit} className="auth-form">
+        <h2 id="auth-title">{verificationPending?'Check your email':view==='login'?'Welcome back':'Create your account'}</h2>
+        <p className="auth-subtitle">{verificationPending?'We sent a secure verification link to '+email+'. Open it to activate your TimeShift account.':view==='login'?'Sign in to access your saved TimeShift settings.':'Save your preferences and access them across devices.'}</p>
+        {!verificationPending&&<div className="auth-tabs"><button type="button" className={view==='login'?'active':''} onClick={()=>{setView('login');setError('')}}>Log in</button><button type="button" className={view==='signup'?'active':''} onClick={()=>{setView('signup');setVerificationPending(false);setError('')}}>Create account</button></div>}
+        {!verificationPending&&<form onSubmit={submit} className="auth-form">
           {view==='signup'&&<label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} placeholder="Your name"/></label>}
           <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label>
           <label>Password<input type="password" autoComplete={view==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters"/></label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':view==='login'?'Log in':'Create account'} <LogIn size={15}/></button>
-        </form>
+        </form>}
+        {verificationPending&&<div className="auth-form"><button className="auth-submit" type="button" onClick={resendVerification} disabled={busy}>{busy?'Sending…':'Resend verification email'}</button><button type="button" className="auth-action" onClick={()=>{setVerificationPending(false);setView('login');setError('')}}>Back to log in</button></div>}
+        {error&&verificationPending&&<p className="auth-error" role="alert">{error}</p>}
         <p className="auth-guest-note">You can also close this window and continue as a guest. No account is required.</p>
       </section>
     </div>}
