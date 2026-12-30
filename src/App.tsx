@@ -129,7 +129,6 @@ function WorldMap(){
  const visible=mapped.filter(c=>(c.name+' '+c.country+' '+c.code).toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name))
  const city=mapped.find(c=>c.code===active)||mapped[0]
  const point=(code:string)=>{const [lon,lat]=cityCoordinates[code];return {x:(lon+180)*1000/360,y:(90-lat)*500/180}}
- const pos=point(city.code)
  return <section className="world-map-page">
   <div className="map-heading"><div><div className="section-kicker">EXPLORE WORLD TIME</div><h2>World time map</h2><p>Select an airport city to see its live local time and UTC offset.</p></div><div className="map-live"><span className="live-dot"/> LIVE</div></div>
   <div className="map-layout">
