@@ -378,7 +378,7 @@ function FlightDeck(){
   if(section!=='airports'||!intelligenceAirport)return
   const controller=new AbortController()
   setAircraftLoading(true);setAircraftError('')
-  fetch('/api/nearby-aircraft?lat='+intelligenceAirport.lat+'&lon='+intelligenceAirport.lon+'&radius=100',{signal:controller.signal})
+  fetch('/api/nearby-aircraft?lat='+intelligenceAirport.lat+'&lon='+intelligenceAirport.lon+'&radius=100',{signal:controller.signal,cache:'no-store'})
    .then(async response=>{const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Aircraft data request failed.');return payload})
    .then(payload=>{setNearbyAircraft(Array.isArray(payload.aircraft)?payload.aircraft:[]);setAircraftUpdatedAt(new Date())})
    .catch(error=>{if(error instanceof Error&&error.name!=='AbortError')setAircraftError(error.message||'Unable to load nearby aircraft.')})
