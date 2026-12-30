@@ -1,5 +1,3 @@
-type WeatherProduct = 'metar' | 'taf'
-
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=180, stale-while-revalidate=120')
   if (req.method !== 'GET') {
