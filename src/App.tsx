@@ -294,31 +294,31 @@ function cloudDescription(group:string) {
 }
 function decodeWeatherReport(raw:string) {
   const tokens=raw.toUpperCase().replace(/=/g,' ').trim().split(/\s+/)
-  const wind=tokens.find(t=>/^(\\d{3}|VRB)\\d{2,3}(G\\d{2,3})?(KT|MPS)$/.test(t))
-  const visibility=tokens.find(t=>/^(\\d{4}|\\d+SM|P6SM|M1\\/4SM)$/.test(t))
-  const clouds=tokens.filter(t=>/^(FEW|SCT|BKN|OVC|SKC|CLR|NSC|NCD)\\d{3}CB?$/.test(t)||/^(SKC|CLR|NSC|NCD)$/.test(t))
+  const wind=tokens.find(t=>/^(\d{3}|VRB)\d{2,3}(G\d{2,3})?(KT|MPS)$/.test(t))
+  const visibility=tokens.find(t=>/^(\d{4}|\d+SM|P6SM|M1\/4SM)$/.test(t))
+  const clouds=tokens.filter(t=>/^(FEW|SCT|BKN|OVC|SKC|CLR|NSC|NCD)\d{3}CB?$/.test(t)||/^(SKC|CLR|NSC|NCD)$/.test(t))
   const wx=tokens.filter(t=>/^[+-]?(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$/.test(t))
-  const temp=tokens.find(t=>/^(M?\\d{2})\\/(M?\\d{2})$/.test(t))
+  const temp=tokens.find(t=>/^(M?\d{2})\/(M?\d{2})$/.test(t))
   const vis=visibility ? visibility==='9999'?'10 km or more':visibility==='P6SM'?'More than 6 statute miles':visibility==='M1/4SM'?'Less than ¼ statute mile':visibility.endsWith('SM')?visibility.replace('SM',' statute miles'):visibility+' metres' : 'Not reported'
-  const windText=wind?wind==='00000KT'?'Calm':(wind.startsWith('VRB')?'Variable direction':wind.slice(0,3)+'°')+' at '+wind.match(/^(?:\\d{3}|VRB)(\\d{2,3})/)?.[1]+' kt'+(wind.match(/G(\\d{2,3})/)?.[1]?' gusting '+wind.match(/G(\\d{2,3})/)?.[1]+' kt':''):'Not reported'
+  const windText=wind?wind==='00000KT'?'Calm':(wind.startsWith('VRB')?'Variable direction':wind.slice(0,3)+'°')+' at '+wind.match(/^(?:\d{3}|VRB)(\d{2,3})/)?.[1]+' kt'+(wind.match(/G(\d{2,3})/)?.[1]?' gusting '+wind.match(/G(\d{2,3})/)?.[1]+' kt':''):'Not reported'
   return {windText,visibilityText:vis,cloudText:clouds.length?clouds.map(cloudDescription).join(' · '):'Cloud layers not reported',weatherText:wx.length?wx.map(weatherCodeDescription).join(' · '):'No significant weather reported',temperature:temp?temp.split('/')[0].replace('M','−')+'°C':null,dewpoint:temp?temp.split('/')[1].replace('M','−')+'°C':null}
 }
 function tafHumanForecast(raw:string) {
   const tokens=raw.toUpperCase().replace(/=/g,' ').trim().split(/\s+/)
   const sections:{label:string;detail:string[]}[]=[]
   let current:{label:string;detail:string[]}|null=null
-  const isChange=(t:string)=>/^(FM\\d{6}|BECMG|TEMPO|PROB\\d{2}|INTER)$/.test(t)
+  const isChange=(t:string)=>/^(FM\d{6}|BECMG|TEMPO|PROB\d{2}|INTER)$/.test(t)
   const describe=(t:string)=>{
-    if(/^(\\d{3}|VRB)\\d{2,3}(G\\d{2,3})?KT$/.test(t)){const m=t.match(/^(\\d{3}|VRB)(\\d{2,3})(?:G(\\d{2,3}))?KT$/)!;return 'Wind: '+(m[1]==='VRB'?'variable direction':m[1]+'°')+' at '+m[2]+' kt'+(m[3]?', gusting '+m[3]+' kt':'')}
-    if(/^(\\d{4}|P6SM|M1\\/4SM)$/.test(t))return 'Visibility: '+(t==='9999'?'10 km or more':t==='P6SM'?'more than 6 statute miles':t==='M1/4SM'?'less than ¼ statute mile':t+' metres')
+    if(/^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$/.test(t)){const m=t.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/)!;return 'Wind: '+(m[1]==='VRB'?'variable direction':m[1]+'°')+' at '+m[2]+' kt'+(m[3]?', gusting '+m[3]+' kt':'')}
+    if(/^(\d{4}|P6SM|M1\/4SM)$/.test(t))return 'Visibility: '+(t==='9999'?'10 km or more':t==='P6SM'?'more than 6 statute miles':t==='M1/4SM'?'less than ¼ statute mile':t+' metres')
     if(/^[+-]?(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$/.test(t))return 'Weather: '+weatherCodeDescription(t)
-    if(/^(FEW|SCT|BKN|OVC)\\d{3}(CB|TCU)?$/.test(t))return cloudDescription(t)+(t.endsWith('CB')?' · cumulonimbus':t.endsWith('TCU')?' · towering cumulus':'')
-    if(/^TXM?\\d{2}\\//.test(t))return 'Forecast maximum temperature: '+t.slice(2).replace('M','−')+'°C'
-    if(/^TNM?\\d{2}\\//.test(t))return 'Forecast minimum temperature: '+t.slice(2).replace('M','−')+'°C'
+    if(/^(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)?$/.test(t))return cloudDescription(t)+(t.endsWith('CB')?' · cumulonimbus':t.endsWith('TCU')?' · towering cumulus':'')
+    if(/^TXM?\d{2}\//.test(t))return 'Forecast maximum temperature: '+t.slice(2).replace('M','−')+'°C'
+    if(/^TNM?\d{2}\//.test(t))return 'Forecast minimum temperature: '+t.slice(2).replace('M','−')+'°C'
     return ''
   }
   for(const token of tokens){
-    if(token==='TAF'||token==='AMD'||token==='COR'||/^[A-Z]{4}$/.test(token)||/^\\d{6}Z$/.test(token)||/^\\d{4}\\/\\d{4}$/.test(token)||token==='NIL')continue
+    if(token==='TAF'||token==='AMD'||token==='COR'||/^[A-Z]{4}$/.test(token)||/^\d{6}Z$/.test(token)||/^\d{4}\/\d{4}$/.test(token)||token==='NIL')continue
     if(isChange(token)){if(current)sections.push(current);const label=token.startsWith('FM')?'From '+token.slice(2,4)+':'+token.slice(4,6)+' UTC':token==='TEMPO'?'Temporary conditions':token==='BECMG'?'Becoming':token.startsWith('PROB')?'Probability '+token.slice(4)+'%':'Forecast conditions';current={label,detail:[]};continue}
     const detail=describe(token)
     if(detail){if(!current)current={label:'Prevailing forecast',detail:[]};current.detail.push(detail)}
