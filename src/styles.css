@@ -264,3 +264,30 @@
 .world-sync-status.synced{color:#83d9b2}
 .world-sync-status.error{color:#f0ad9e}
 .world-sync-status.guest{color:#8da7c8}
+
+/* Airport intelligence */
+.flightdeck-intel-picker{max-height:260px;margin-bottom:14px}
+.flightdeck-intel-picker>button.selected{background:#1d3857}
+.flightdeck-intel-profile{margin:14px 0;padding:17px;border:1px solid #ffffff1b;border-radius:12px;background:linear-gradient(145deg,#14243a,#0d1929)}
+.flightdeck-intel-profile-head{display:flex;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #ffffff16}
+.flightdeck-intel-profile-head h3{margin:9px 0 4px;color:#eff5ff;font:700 19px Manrope,system-ui,sans-serif}
+.flightdeck-intel-profile-head p{margin:0;color:#91a8c7;font-size:10px}
+.flightdeck-intel-kind{align-self:flex-start;padding:6px 8px;border:1px solid #6f9fd044;border-radius:6px;color:#a9c9ec;font-size:8px;font-weight:800;letter-spacing:.7px}
+.flightdeck-intel-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.flightdeck-intel-metrics>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid #ffffff12;border-radius:8px;background:#0b1727}
+.flightdeck-intel-metrics small{color:#8199b9;font-size:8px;font-weight:750;letter-spacing:.5px}
+.flightdeck-intel-metrics strong{overflow-wrap:anywhere;color:#edf4ff;font-size:11px}
+.flightdeck-intel-aircraft-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px}
+.flightdeck-intel-aircraft-head h3{margin:5px 0;color:#edf4ff;font:700 17px Manrope,system-ui,sans-serif}
+.flightdeck-intel-aircraft-head p{margin:0;color:#849bb9;font-size:9px}
+.flightdeck-intel-count{display:flex;align-items:center;gap:6px;margin:10px 0;color:#9ab1ce;font-size:10px}
+.flightdeck-intel-count strong{color:#eaf3ff;font-size:17px}
+.flightdeck-intel-count span{margin-left:auto;color:#8095b1;font-size:9px}
+.flightdeck-intel-table-wrap{overflow-x:auto;border:1px solid #ffffff17;border-radius:9px}
+.flightdeck-intel-table{width:100%;border-collapse:collapse;min-width:620px;background:#0c1726;text-align:left}
+.flightdeck-intel-table th{padding:11px;color:#8199b9;font-size:8px;letter-spacing:.6px}
+.flightdeck-intel-table td{padding:11px;border-top:1px solid #ffffff10;color:#c6d5e8;font-size:10px;font-variant-numeric:tabular-nums}
+.flightdeck-intel-table td:first-child{display:flex;flex-direction:column;gap:3px}
+.flightdeck-intel-table td strong{color:#eaf2ff;font-size:10px}
+.flightdeck-intel-table td small{color:#7e94b2;font-size:8px}
+@media(max-width:650px){.flightdeck-intel-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.flightdeck-intel-aircraft-head{align-items:flex-start}.flightdeck-intel-profile{padding:13px}}
