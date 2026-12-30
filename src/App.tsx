@@ -129,7 +129,7 @@ function WorldMap(){
  const mapRef=useRef<L.Map|null>(null)
  const markersRef=useRef<Record<string,L.CircleMarker>>({})
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
- const mapped=allCities.filter(c=>cityCoordinates[c.code])
+ const mapped=Array.from(new Map(allCities.map(city=>[city.code,city])).values()).filter(c=>cityCoordinates[c.code])
  const visible=mapped.filter(c=>(c.name+' '+c.country+' '+c.code+' '+c.zone).toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name))
  const city=mapped.find(c=>c.code===active)||mapped[0]
  useEffect(()=>{
@@ -159,7 +159,7 @@ function WorldMap(){
   <div className="map-layout">
    <div className="map-canvas">
     <div ref={mapElement} className="leaflet-world-map" aria-label="Interactive world map. Scroll or use controls to zoom; drag to pan."/>
-    <div className="map-legend"><span><i/> Airport cities</span><span><i className="selected-legend"/> Selected city</span><span>{mapped.length} cities plotted</span><span className="map-hint">Scroll to zoom · Drag to move</span></div>
+    <div className="map-legend"><span><i/> Airport cities</span><span><i className="selected-legend"/> Selected city</span><span>{mapped.length} cities plotted</span><span className="map-hint">Scroll to zoom · Drag to move</span><span className="map-source">Airport coordinates: <a href="https://github.com/mwgg/Airports" target="_blank" rel="noreferrer">mwgg/Airports</a></span></div>
    </div>
    <aside className="map-sidebar">
     <div className="city-search map-search"><Search size={15}/><input aria-label="Search all converter cities" placeholder="Find any city or airport code…" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>setQuery('')} aria-label="Clear search"><X size={14}/></button></div>
