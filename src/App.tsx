@@ -271,15 +271,72 @@ function weatherTimestamp(value?: number | string) {
   const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value)
   return Number.isNaN(date.getTime()) ? 'Time unavailable' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC'
 }
+function weatherCodeDescription(code: string) {
+  const intensity = code.startsWith('+') ? 'Heavy ' : code.startsWith('-') ? 'Light ' : ''
+  const clean = code.replace(/^[+-]/, '').replace(/^VC/, 'Nearby ')
+  const groups: Record<string,string> = { MI:'Shallow', PR:'Partial', BC:'Patches of', DR:'Low drifting', BL:'Blowing', SH:'Showers of', TS:'Thunderstorms with', FZ:'Freezing', DZ:'drizzle', RA:'rain', SN:'snow', SG:'snow grains', IC:'ice crystals', PL:'ice pellets', GR:'hail', GS:'small hail', UP:'unknown precipitation', BR:'mist', FG:'fog', FU:'smoke', VA:'volcanic ash', DU:'dust', SA:'sand', HZ:'haze', PY:'spray', PO:'dust whirls', SQ:'squalls', FC:'funnel cloud', SS:'sandstorm', DS:'duststorm' }
+  const parts:string[]=[]
+  let prefix=''
+  for(let i=0;i<clean.length;){
+    const pair=clean.slice(i,i+2)
+    if(['MI','PR','BC','DR','BL','SH','TS','FZ'].includes(pair)){prefix+=(groups[pair]||'')+' ';i+=2;continue}
+    const word=groups[pair]
+    if(word){parts.push(prefix+word);prefix='';i+=2;continue}
+    i+=1
+  }
+  return parts.length ? intensity+parts.join(', ') : code
+}
+function cloudDescription(group:string) {
+  const cover=group.slice(0,3)
+  const amount:Record<string,string>={SKC:'Clear sky',CLR:'Clear sky',NSC:'No significant cloud',NCD:'No cloud detected',FEW:'A few clouds',SCT:'Scattered clouds',BKN:'Broken cloud',OVC:'Overcast'}
+  const height=Number(group.slice(3,6))
+  return (amount[cover]||cover)+(Number.isFinite(height)&&group.slice(3,6).match(/^\d{3}$/)?' at '+(height*100).toLocaleString()+' ft':'')
+}
+function decodeWeatherReport(raw:string) {
+  const tokens=raw.toUpperCase().replace(/=/g,' ').trim().split(/\s+/)
+  const wind=tokens.find(t=>/^(\\d{3}|VRB)\\d{2,3}(G\\d{2,3})?(KT|MPS)$/.test(t))
+  const visibility=tokens.find(t=>/^(\\d{4}|\\d+SM|P6SM|M1\\/4SM)$/.test(t))
+  const clouds=tokens.filter(t=>/^(FEW|SCT|BKN|OVC|SKC|CLR|NSC|NCD)\\d{3}CB?$/.test(t)||/^(SKC|CLR|NSC|NCD)$/.test(t))
+  const wx=tokens.filter(t=>/^[+-]?(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$/.test(t))
+  const temp=tokens.find(t=>/^(M?\\d{2})\\/(M?\\d{2})$/.test(t))
+  const vis=visibility ? visibility==='9999'?'10 km or more':visibility==='P6SM'?'More than 6 statute miles':visibility==='M1/4SM'?'Less than ¼ statute mile':visibility.endsWith('SM')?visibility.replace('SM',' statute miles'):visibility+' metres' : 'Not reported'
+  const windText=wind?wind==='00000KT'?'Calm':(wind.startsWith('VRB')?'Variable direction':wind.slice(0,3)+'°')+' at '+wind.match(/^(?:\\d{3}|VRB)(\\d{2,3})/)?.[1]+' kt'+(wind.match(/G(\\d{2,3})/)?.[1]?' gusting '+wind.match(/G(\\d{2,3})/)?.[1]+' kt':''):'Not reported'
+  return {windText,visibilityText:vis,cloudText:clouds.length?clouds.map(cloudDescription).join(' · '):'Cloud layers not reported',weatherText:wx.length?wx.map(weatherCodeDescription).join(' · '):'No significant weather reported',temperature:temp?temp.split('/')[0].replace('M','−')+'°C':null,dewpoint:temp?temp.split('/')[1].replace('M','−')+'°C':null}
+}
+function tafHumanForecast(raw:string) {
+  const tokens=raw.toUpperCase().replace(/=/g,' ').trim().split(/\s+/)
+  const sections:{label:string;detail:string[]}[]=[]
+  let current:{label:string;detail:string[]}|null=null
+  const isChange=(t:string)=>/^(FM\\d{6}|BECMG|TEMPO|PROB\\d{2}|INTER)$/.test(t)
+  const describe=(t:string)=>{
+    if(/^(\\d{3}|VRB)\\d{2,3}(G\\d{2,3})?KT$/.test(t)){const m=t.match(/^(\\d{3}|VRB)(\\d{2,3})(?:G(\\d{2,3}))?KT$/)!;return 'Wind: '+(m[1]==='VRB'?'variable direction':m[1]+'°')+' at '+m[2]+' kt'+(m[3]?', gusting '+m[3]+' kt':'')}
+    if(/^(\\d{4}|P6SM|M1\\/4SM)$/.test(t))return 'Visibility: '+(t==='9999'?'10 km or more':t==='P6SM'?'more than 6 statute miles':t==='M1/4SM'?'less than ¼ statute mile':t+' metres')
+    if(/^[+-]?(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$/.test(t))return 'Weather: '+weatherCodeDescription(t)
+    if(/^(FEW|SCT|BKN|OVC)\\d{3}(CB|TCU)?$/.test(t))return cloudDescription(t)+(t.endsWith('CB')?' · cumulonimbus':t.endsWith('TCU')?' · towering cumulus':'')
+    if(/^TXM?\\d{2}\\//.test(t))return 'Forecast maximum temperature: '+t.slice(2).replace('M','−')+'°C'
+    if(/^TNM?\\d{2}\\//.test(t))return 'Forecast minimum temperature: '+t.slice(2).replace('M','−')+'°C'
+    return ''
+  }
+  for(const token of tokens){
+    if(token==='TAF'||token==='AMD'||token==='COR'||/^[A-Z]{4}$/.test(token)||/^\\d{6}Z$/.test(token)||/^\\d{4}\\/\\d{4}$/.test(token)||token==='NIL')continue
+    if(isChange(token)){if(current)sections.push(current);const label=token.startsWith('FM')?'From '+token.slice(2,4)+':'+token.slice(4,6)+' UTC':token==='TEMPO'?'Temporary conditions':token==='BECMG'?'Becoming':token.startsWith('PROB')?'Probability '+token.slice(4)+'%':'Forecast conditions';current={label,detail:[]};continue}
+    const detail=describe(token)
+    if(detail){if(!current)current={label:'Prevailing forecast',detail:[]};current.detail.push(detail)}
+  }
+  if(current)sections.push(current)
+  return sections.filter(x=>x.detail.length)
+}
 function WeatherAirportCard({ airport, metar, taf, loading, error }: { airport: Airport; metar?: WeatherReport; taf?: WeatherReport; loading: boolean; error: string }) {
   const icao = airport.icao || ''
+  const decoded = metar?.rawOb ? decodeWeatherReport(metar.rawOb) : null
+  const tafSections = taf?.rawTAF ? tafHumanForecast(taf.rawTAF) : []
   return <article className="flightdeck-weather-card">
-    <div className="flightdeck-weather-card-head"><div><span className="flightdeck-directory-code">{icao || airport.iata}</span><h3>{airport.city || airport.name}</h3><p>{airport.name} · {airport.country}</p></div>{metar?.fltCat && <span className={'flightdeck-flight-category category-' + metar.fltCat.toLowerCase()}>{metar.fltCat}</span>}</div>
+    <div className="flightdeck-weather-card-head"><div><span className="flightdeck-directory-code">{icao || airport.iata}</span><h3>{airport.city || airport.name}</h3><p>{airport.name} · {airport.country}</p></div>{metar?.fltCat && <span className={'flightdeck-flight-category category-' + metar.fltCat.toLowerCase()}>{metar.fltCat} · {metar.fltCat==='VFR'?'Good visibility':metar.fltCat==='MVFR'?'Reduced visibility':metar.fltCat==='IFR'?'Low visibility':'Very low visibility'}</span>}</div>
     {!/^[A-Z0-9]{4}$/.test(icao) ? <div className="flightdeck-weather-empty">A four-character ICAO station identifier is not available for this airport.</div> : loading ? <div className="flightdeck-weather-empty">Loading latest observations and forecast…</div> : error ? <div className="flightdeck-weather-empty">{error}</div> : <>
-      <div className="flightdeck-weather-section-title"><span>LIVE OBSERVATION · METAR</span><small>{metar ? weatherTimestamp(metar.obsTime) : 'No recent report'}</small></div>
-      {metar ? <><div className="flightdeck-weather-metrics"><div><small>TEMPERATURE</small><strong>{metar.temp == null ? '—' : Math.round(metar.temp) + '°C'}</strong></div><div><small>WIND</small><strong>{metar.wdir == null ? '—' : metar.wdir === 'VRB' ? 'VRB' : metar.wdir + '°'} {metar.wspd == null ? '' : metar.wspd + ' kt'}</strong>{metar.wgst != null && <small>Gust {metar.wgst} kt</small>}</div><div><small>VISIBILITY</small><strong>{metar.visib == null ? '—' : metar.visib + ' SM'}</strong></div><div><small>ALTIMETER</small><strong>{metar.altim == null ? '—' : metar.altim + ' hPa'}</strong></div></div>{(metar.wxString || metar.dewp != null) && <p className="flightdeck-weather-detail">{metar.wxString || 'No significant present weather'}{metar.dewp != null ? ' · Dew point ' + Math.round(metar.dewp) + '°C' : ''}</p>}{metar.rawOb && <details className="flightdeck-weather-raw"><summary>Raw METAR report</summary><code>{metar.rawOb}</code></details>}</> : <div className="flightdeck-weather-empty">No recent METAR is available for {icao}.</div>}
-      <div className="flightdeck-weather-section-title taf-title"><span>TERMINAL FORECAST · TAF</span><small>{taf?.issueTime ? 'Issued ' + weatherTimestamp(taf.issueTime) : 'No current forecast'}</small></div>
-      {taf?.rawTAF ? <details className="flightdeck-weather-raw" open><summary>View TAF forecast</summary><code>{taf.rawTAF}</code></details> : <div className="flightdeck-weather-empty compact">No current TAF forecast is available for {icao}.</div>}
+      <div className="flightdeck-weather-section-title"><span>WHAT IS HAPPENING NOW · METAR</span><small>{metar ? weatherTimestamp(metar.obsTime) : 'No recent report'}</small></div>
+      {metar ? <><div className="flightdeck-weather-human-summary"><div className="flightdeck-weather-condition"><span>Current conditions</span><strong>{decoded?.weatherText||'Weather not reported'}</strong><small>{metar.fltCat==='VFR'?'Visual flying conditions':metar.fltCat==='MVFR'?'Marginal visual conditions':metar.fltCat==='IFR'?'Instrument conditions · reduced visibility':metar.fltCat==='LIFR'?'Very low visibility · instrument conditions':'Flight category unavailable'}</small></div><div className="flightdeck-weather-human-grid"><div><small>WIND</small><strong>{decoded?.windText||'Not reported'}</strong></div><div><small>VISIBILITY</small><strong>{decoded?.visibilityText||'Not reported'}</strong></div><div><small>CLOUDS</small><strong>{decoded?.cloudText||'Not reported'}</strong></div><div><small>TEMPERATURE / DEW POINT</small><strong>{decoded?.temperature||'—'} / {decoded?.dewpoint||'—'}</strong></div><div><small>PRESSURE</small><strong>{metar.altim==null?'Not reported':metar.altim+' hPa'}</strong></div></div></div>{metar.rawOb&&<details className="flightdeck-weather-raw"><summary>Show original METAR code</summary><code>{metar.rawOb}</code></details>}</> : <div className="flightdeck-weather-empty">No recent METAR is available for {icao}.</div>}
+      <div className="flightdeck-weather-section-title taf-title"><span>WHAT IS EXPECTED · TAF FORECAST</span><small>{taf?.issueTime?'Issued '+weatherTimestamp(taf.issueTime):'No current forecast'}</small></div>
+      {taf?.rawTAF ? <div className="flightdeck-taf-human">{tafSections.length?tafSections.map((section,index)=><article key={index}><b>{section.label}</b><ul>{section.detail.map((d,i)=><li key={i}>{d}</li>)}</ul></article>):<p>Forecast is available, but its coded groups could not be translated. See the original report below.</p>}<details className="flightdeck-weather-raw"><summary>Show original TAF code</summary><code>{taf.rawTAF}</code></details></div> : <div className="flightdeck-weather-empty compact">No current TAF forecast is available for {icao}.</div>}
     </>}
   </article>
 }
