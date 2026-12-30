@@ -53,7 +53,7 @@ function cityForZone(zone: string) {
 }
 const initialZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const initialCity = cityForZone(initialZone)
-const dateLabel = (date: Date, zone: string, format: '12'|'24') => new Intl.DateTimeFormat('en', { timeZone:zone, weekday:'short', month:'short', day:'numeric', year:'numeric' }).format(date)
+const dateLabel = (date: Date, zone: string) => new Intl.DateTimeFormat('en', { timeZone:zone, weekday:'short', month:'short', day:'numeric', year:'numeric' }).format(date)
 const timeLabel = (date: Date, zone: string, format: '12'|'24') => new Intl.DateTimeFormat('en', { timeZone:zone, hour:'2-digit', minute:'2-digit', hour12:format==='12' }).format(date)
 
 export default function App() {
@@ -67,17 +67,20 @@ export default function App() {
   }, [value, from.zone])
   const fromOffset = offsetAt(result, from.zone)
   const toOffset = offsetAt(result, to.zone)
-  const diff = (result: Date) => {
-    const a = new Date(new Intl.DateTimeFormat('en-US',{timeZone:from.zone, hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(result))
-    const b = new Date(new Intl.DateTimeFormat('en-US',{timeZone:to.zone, hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(result))
-    return Math.round((b.getTime()-a.getTime())/60000)
+  const diff = (instant: Date) => {
+    const wallMinutes = (zone: string) => {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(instant)
+      const p = Object.fromEntries(parts.map(x => [x.type, x.value]))
+      return Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day), Number(p.hour), Number(p.minute)) / 60000
+    }
+    return wallMinutes(to.zone) - wallMinutes(from.zone)
   }
   const minutes = diff(result)
   const difference = minutes === 0 ? 'Same time' : `${Math.abs(minutes)/60} hours ${minutes>0?'ahead':'behind'}`
   const swap = () => { setFrom(to); setTo(from) }
   const reset = () => { setFrom(initialCity); setTo(cities.find(c => c.zone === 'Europe/London')!); setValue(localInput(new Date())); setFormat('12') }
   const selectCity = (city: City, side: 'from'|'to') => side === 'from' ? setFrom(city) : setTo(city)
-  const output = `${to.name}: ${dateLabel(result,to.zone,format)} · ${timeLabel(result,to.zone,format)} (${toOffset})`
+  const output = `${to.name}: ${dateLabel(result,to.zone)} · ${timeLabel(result,to.zone,format)} (${toOffset})`
   const copy = async () => { try { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(()=>setCopied(false),1600) } catch { setCopied(false) } }
   return <main className="page">
     <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={19}/></span><span>time<span className="brand-light">shift</span></span></a><div className="top-note"><span className="live-dot"/> Accurate worldwide time</div></header>
@@ -97,5 +100,5 @@ export default function App() {
   </main>
 }
 function CityPicker({title,city,onChange}:{title:string;city:City;onChange:(city:City)=>void}) {
-  return <label className="city-picker"><span className="field-label">{title} CITY</span><div className="city-select"><span className="city-code">{city.code}</span><select value={city.zone} onChange={e=>onChange(cities.find(c=>c.zone===e.target.value)!)}>{cities.map(c=><option key={c.zone} value={c.zone}>{c.name}, {c.country}</option>)}</select></div><span className="city-country">{city.country} · {city.zone}</span></label>
+  return <label className="city-picker"><span className="field-label">{title} CITY</span><div className="city-select"><span className="city-code">{city.code}</span><select value={city.zone} onChange={e=>onChange(cities.find(c=>c.zone===e.target.value)!)}>{!cities.some(c=>c.zone===city.zone)&&<option value={city.zone}>{city.name}</option>}{cities.map(c=><option key={c.zone} value={c.zone}>{c.name}, {c.country}</option>)}</select></div><span className="city-country">{city.country} · {city.zone}</span></label>
 }
