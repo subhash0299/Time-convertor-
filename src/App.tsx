@@ -21,6 +21,18 @@ function wallTimeToUtc(date:string,time:string,zone:string) {
   return new Date(guess)
 }
 function offsetAt(date:Date,zone:string){return new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'shortOffset'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value.replace('GMT','UTC')??'UTC'}
+function nextOffsetChange(zone:string,from:Date){
+  const current=offsetAt(from,zone)
+  for(let day=1;day<=370;day++){
+    const probe=new Date(from.getTime()+day*86400000)
+    if(offsetAt(probe,zone)!==current){
+      const changedOffset=offsetAt(probe,zone)
+      const label=new Intl.DateTimeFormat('en',{timeZone:zone,weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(probe)
+      return {label,from:current,to:changedOffset}
+    }
+  }
+  return null
+}
 function cityForZone(zone:string){return cities.find(c=>c.zone===zone)??{name:zone.split('/').pop()?.replace(/_/g,' ')??'Local time',country:'',zone,code:'LOCAL'}}
 const initialCity=cityForZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
 const dateLabel=(date:Date,zone:string)=>new Intl.DateTimeFormat('en',{timeZone:zone,weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(date)
@@ -41,6 +53,7 @@ export default function App(){
   const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
   const result=useMemo(()=>{try{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return new Date();return wallTimeToUtc(date,time,sourceZone)}catch{return new Date()}},[date,time,sourceZone])
   const fromOffset=offsetAt(result,sourceZone),toOffset=offsetAt(result,to.zone)
+  const dstChanges=useMemo(()=>({source:sourceZone==='Etc/UTC'?null:nextOffsetChange(sourceZone,new Date()),destination:nextOffsetChange(to.zone,new Date())}),[sourceZone,to.zone])
   const diff=(zone:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(result).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)/60000}
   const minutes=diff(to.zone)-diff(sourceZone)
   const calendarDay=(zone:string)=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(result).map(part=>[part.type,part.value]));return Math.floor(Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day))/86400000)}
@@ -60,6 +73,7 @@ export default function App(){
       <div className="date-row"><div className="date-field"><span className="field-label"><Clock3 size={14}/> DATE & TIME IN {sourceName.toUpperCase()}</span><div className="datetime-inputs"><input aria-label="Date" type="date" value={date} onChange={e=>setDate(e.target.value)}/><input aria-label="24-hour time" type="text" inputMode="numeric" autoComplete="off" maxLength={5} placeholder="HH:MM" value={time} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,'').slice(0,4);setTime(raw.length===4?raw.slice(0,2)+':'+raw.slice(2):raw)}} onBlur={()=>{const raw=time.replace(/[^0-9]/g,'');if(raw.length===3||raw.length===4){const v=raw.padStart(4,'0');setTime(v.slice(0,2)+':'+v.slice(2))}}}/></div>{!validTime&&<span className="time-hint">Enter time in 24-hour format (00:00–23:59).</span>}</div><div className="format-control"><span className="field-label">RESULT TIME FORMAT</span><div className="segmented"><button className={format==='12'?'active':''} onClick={()=>setFormat('12')}>12 hour</button><button className={format==='24'?'active':''} onClick={()=>setFormat('24')}>24 hour</button></div></div></div>
       <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{validTime?timeLabel(result,to.zone,format):'--:--'}</div><div className="result-date">{dateLabel(result,to.zone)}</div>{validTime&&<div className={`date-difference ${dayStatusClass}`}><span className="date-difference-dot"/>{dayStatus}<span className="date-difference-detail">{dayDifference===0?"Source and destination share the same date":dayDifference>0?`${to.name} is ${dayDifference} calendar day${dayDifference===1?"":"s"} ahead`:`${to.name} is ${Math.abs(dayDifference)} calendar day${Math.abs(dayDifference)===1?"":"s"} behind`}</span></div>}<div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
       <div className="offset-line"><span>{sourceName} <b>{fromOffset}</b></span><span className="offset-dash"/><span>{to.name} <b>{toOffset}</b></span></div>
+      {(dstChanges.source||dstChanges.destination)&&<div className="dst-alert"><div className="dst-alert-title"><Clock3 size={14}/> Upcoming daylight-saving change</div><div className="dst-alert-items">{dstChanges.source&&<span><b>{sourceName}</b> · {dstChanges.source.label}: {dstChanges.source.from} → {dstChanges.source.to}</span>}{dstChanges.destination&&<span><b>{to.name}</b> · {dstChanges.destination.label}: {dstChanges.destination.from} → {dstChanges.destination.to}</span>}</div></div>}
     </section>:page==='worldclock'?<WorldClock />:page==='meeting'?<MeetingPlanner />:<WorldMap />}<footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
   </main>
 }
