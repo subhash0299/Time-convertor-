@@ -38,6 +38,47 @@ export default {
       },
     });
 
+    if (url.pathname === "/api/worldclock/favorites") {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session?.user) {
+        return Response.json({ error: "Authentication required." }, { status: 401 });
+      }
+
+      if (request.method === "GET") {
+        const row = await env.DB.prepare(
+          "SELECT favorites_json FROM world_clock_preferences WHERE user_id = ?"
+        ).bind(session.user.id).first<{ favorites_json: string }>();
+        let favorites: string[] = [];
+        try {
+          const parsed: unknown = row ? JSON.parse(row.favorites_json) : [];
+          if (Array.isArray(parsed)) favorites = parsed.filter((item): item is string => typeof item === "string");
+        } catch {
+          favorites = [];
+        }
+        return Response.json({ favorites });
+      }
+
+      if (request.method === "PUT") {
+        let body: { favorites?: unknown };
+        try {
+          body = await request.json() as { favorites?: unknown };
+        } catch {
+          return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+        }
+        if (!Array.isArray(body.favorites) || body.favorites.length > 300 ||
+          !body.favorites.every((item) => typeof item === "string" && /^[A-Z0-9]{3,4}$/.test(item))) {
+          return Response.json({ error: "Favorites must be an array of valid city codes." }, { status: 400 });
+        }
+        const favorites = [...new Set(body.favorites as string[])];
+        await env.DB.prepare(
+          "INSERT INTO world_clock_preferences (user_id, favorites_json, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET favorites_json = excluded.favorites_json, updated_at = CURRENT_TIMESTAMP"
+        ).bind(session.user.id, JSON.stringify(favorites)).run();
+        return Response.json({ ok: true, favorites });
+      }
+
+      return Response.json({ error: "Method not allowed." }, { status: 405, headers: { Allow: "GET, PUT" } });
+    }
+
     return auth.handler(request);
   },
 } satisfies ExportedHandler<Env>;
