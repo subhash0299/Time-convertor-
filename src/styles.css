@@ -291,3 +291,21 @@
 .flightdeck-intel-table td strong{color:#eaf2ff;font-size:10px}
 .flightdeck-intel-table td small{color:#7e94b2;font-size:8px}
 @media(max-width:650px){.flightdeck-intel-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.flightdeck-intel-aircraft-head{align-items:flex-start}.flightdeck-intel-profile{padding:13px}}
+
+/* Flight Deck navigation help and feature guide */
+.flightdeck-nav-row{display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #ffffff17;background:#0b1727}
+.flightdeck-nav-row .flightdeck-tabs{flex:1;min-width:0;padding:0;border:0}
+.flightdeck-guide-button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 11px;border:1px solid #7899bf55;border-radius:8px;background:#142943;color:#c5d9f2;font-size:10px;font-weight:750;cursor:pointer}
+.flightdeck-guide-button:hover{border-color:#91b9e8;background:#1a3554}
+.flightdeck-guide-overlay{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:#020712d9;backdrop-filter:blur(7px)}
+.flightdeck-guide-dialog{position:relative;width:min(100%,760px);max-height:min(86vh,850px);overflow:auto;padding:28px;border:1px solid #7899bf55;border-radius:17px;background:linear-gradient(150deg,#172a45,#0b1727 78%);box-shadow:0 25px 80px #000b}
+.flightdeck-guide-close{position:absolute;top:14px;right:15px;width:32px;height:32px;border:1px solid #ffffff1b;border-radius:8px;background:#ffffff0a;color:#c4d6ec;font-size:22px;cursor:pointer}
+.flightdeck-guide-dialog h2{margin:8px 42px 8px 0;color:#eff6ff;font:750 24px Manrope,system-ui,sans-serif}
+.flightdeck-guide-intro{margin:0 0 18px;color:#9db2ce;font-size:11px;line-height:1.6}
+.flightdeck-guide-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.flightdeck-guide-sections article{padding:14px;border:1px solid #ffffff16;border-radius:10px;background:#0c192a}
+.flightdeck-guide-sections b{color:#dceaff;font-size:11px}
+.flightdeck-guide-sections p{margin:7px 0 0;color:#91a7c4;font-size:10px;line-height:1.65}
+.flightdeck-guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:15px;border-top:1px solid #ffffff16}
+.flightdeck-guide-footer>span{color:#8298b5;font-size:9px;line-height:1.5}
+@media(max-width:760px){.flightdeck-nav-row{align-items:stretch;gap:7px;padding:0 10px}.flightdeck-nav-row .flightdeck-tabs{overflow-x:auto}.flightdeck-guide-button{align-self:center;padding:8px}.flightdeck-guide-button span{display:none}.flightdeck-guide-sections{grid-template-columns:1fr}.flightdeck-guide-dialog{padding:22px 16px}.flightdeck-guide-footer{align-items:flex-start;flex-direction:column}}
