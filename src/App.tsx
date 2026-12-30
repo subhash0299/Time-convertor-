@@ -341,6 +341,12 @@ function AuthWidget(){
   const [notice,setNotice]=useState('');
 
   useEffect(()=>{
+    if(!notice)return;
+    const timer=window.setTimeout(()=>setNotice(''),3500);
+    return()=>window.clearTimeout(timer);
+  },[notice]);
+
+  useEffect(()=>{
     let active=true;
     fetch('/api/auth/get-session',{credentials:'include'})
       .then(async response=>response.ok?response.json():null)
