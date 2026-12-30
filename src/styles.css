@@ -69,3 +69,18 @@
 .date-difference.previous-day{color:#c7b6ff;background:#352b5366;border-color:#9a82d855}
 .date-difference-detail{font-size:10px;font-weight:500;opacity:.78}
 @media(max-width:520px){.date-difference{font-size:10px;gap:6px}.date-difference-detail{flex-basis:100%;padding-left:13px}}
+
+/* Compact app layout: remove the oversized marketing hero from every section. */
+.hero{display:none!important}
+.page>.converter,
+.page>.world-clock,
+.page>.meeting-planner,
+.page>.world-map-page{margin-top:32px}
+.topbar{height:72px}
+@media(max-width:650px){
+ .page>.converter,
+ .page>.world-clock,
+ .page>.meeting-planner,
+ .page>.world-map-page{margin-top:20px}
+ .topbar{height:auto;min-height:64px;padding:10px 0;flex-wrap:wrap}
+}
