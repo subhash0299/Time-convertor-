@@ -47,7 +47,7 @@ export default {
 
         if (request.method === "GET") {
           const row = await env.DB.prepare(
-            "SELECT favorites_json FROM world_clock_preferences WHERE user_id = ?"
+            "SELECT favorites_json, selected_json FROM world_clock_preferences WHERE user_id = ?"
           ).bind(session.user.id).first<{ favorites_json: string }>();
           let favorites: string[] = [];
           try {
@@ -58,11 +58,20 @@ export default {
           } catch {
             favorites = [];
           }
-          return Response.json({ favorites });
+          let selected: string[] = ["DEL", "LHR"];
+          try {
+            const parsedSelected: unknown = row ? JSON.parse(row.selected_json) : selected;
+            if (Array.isArray(parsedSelected)) {
+              selected = parsedSelected.filter((item): item is string => typeof item === "string");
+            }
+          } catch {
+            selected = ["DEL", "LHR"];
+          }
+          return Response.json({ favorites, selected });
         }
 
         if (request.method === "PUT") {
-          let body: { favorites?: unknown };
+          let body: { favorites?: unknown; selected?: unknown };
           try {
             body = await request.json() as { favorites?: unknown };
           } catch {
@@ -74,11 +83,17 @@ export default {
             return Response.json({ error: "Favorites must be an array of valid city codes." }, { status: 400 });
           }
 
+          if (!Array.isArray(body.selected) || body.selected.length > 100 ||
+            !body.selected.every((item) => typeof item === "string" && /^[A-Z0-9]{3,4}$/.test(item))) {
+            return Response.json({ error: "Selected cities must be an array of valid city codes." }, { status: 400 });
+          }
+
           const favorites = [...new Set(body.favorites as string[])];
+          const selected = [...new Set(body.selected as string[])];
           await env.DB.prepare(
-            "INSERT INTO world_clock_preferences (user_id, favorites_json, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET favorites_json = excluded.favorites_json, updated_at = CURRENT_TIMESTAMP"
-          ).bind(session.user.id, JSON.stringify(favorites)).run();
-          return Response.json({ ok: true, favorites });
+            "INSERT INTO world_clock_preferences (user_id, favorites_json, selected_json, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET favorites_json = excluded.favorites_json, selected_json = excluded.selected_json, updated_at = CURRENT_TIMESTAMP"
+          ).bind(session.user.id, JSON.stringify(favorites), JSON.stringify(selected)).run();
+          return Response.json({ ok: true, favorites, selected });
         }
 
         return Response.json(
