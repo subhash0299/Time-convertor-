@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import 'leaflet/dist/leaflet.css'
+import L from 'leaflet'
+import { cityCoordinates } from './data/cityCoordinates'
 import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2 } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
@@ -117,44 +120,52 @@ function MeetingPlanner(){
   </section>
 }
 
-const cityCoordinates:Record<string,[number,number]>={
-  ATL:[-84.4,33.6],AKL:[174.8,-37],BKK:[100.5,13.7],BCN:[2.2,41.3],PEK:[116.6,40.1],BER:[13.4,52.4],BOS:[-71,42.4],BNE:[153.1,-27.4],BRU:[4.5,50.9],EZE:[-58.5,-34.8],CAI:[31.4,30.1],CPT:[18.6,-33.9],CPH:[12.7,55.6],DEL:[77.1,28.6],DOH:[51.6,25.3],DXB:[55.4,25.3],DUB:[-6.3,53.4],FRA:[8.6,50],HKG:[113.9,22.3],HND:[139.8,35.5],IST:[28.8,41.3],JNB:[28.2,-26.1],JFK:[-73.8,40.6],KTM:[85.4,27.7],LAX:[-118.4,33.9],LHR:[-0.5,51.5],MAD:[-3.6,40.5],MEX:[-99.1,19.4],MIA:[-80.3,25.8],MNL:[121,14.5],MUC:[11.8,48.4],NBO:[36.9,-1.3],NRT:[140.4,35.8],ORD:[-87.9,41.9],OSL:[11.1,60.2],PAR:[2.5,49],PVG:[121.8,31.1],ROM:[12.2,41.8],RUH:[46.7,24.9],SEA:[-122.3,47.4],SIN:[103.9,1.4],SYD:[151.2,-33.9],SFO:[-122.4,37.6],SCL:[-70.8,-33.4],YYZ:[-79.6,43.7],VIE:[16.6,48.1],WAW:[20.9,52.2],ZRH:[8.5,47.5],BLR:[77.7,13.2],BOM:[72.9,19.1],MAA:[80.2,12.9],HYD:[78.4,17.2],CCU:[88.4,22.7],JAI:[75.8,26.8],COK:[76.4,10.2],PNQ:[73.9,18.6],AMD:[72.6,23.1],MEL:[144.8,-37.7],PER:[115.9,-31.9],ADL:[138.5,-34.9],YVR:[-123.2,49.2],YUL:[-73.7,45.5],GRU:[-46.5,-23.4],GIG:[-43.2,-22.8],BOG:[-74.1,4.7],LIM:[-77.1,-12],NCE:[7.2,43.7],ATH:[23.9,37.9],MAN:[-2.3,53.4],GVA:[6.1,46.2],TPE:[121.2,25.1],ICN:[126.4,37.5],KUL:[101.7,2.7],CGK:[106.7,-6.1],DPS:[115.2,-8.7],CMB:[79.9,7.2],DAC:[90.4,23.8],KHI:[67.2,24.9],ISB:[73.1,33.6],KBL:[69.2,34.6],MCT:[58.3,23.6],BAH:[50.6,26.3],AMM:[35.99,31.7],BEY:[35.5,33.8],TUN:[10.2,36.9],ALG:[3.2,36.7],LOS:[3.3,6.6],ACC:[-0.2,5.6],ADD:[38.8,8.98],DAR:[39.2,-6.9],NAN:[177.4,-17.8],HNL:[-157.9,21.3]
-}
+
 function WorldMap(){
  const [now,setNow]=useState(()=>new Date())
  const [query,setQuery]=useState('')
  const [active,setActive]=useState('LHR')
+ const mapElement=useRef<HTMLDivElement|null>(null)
+ const mapRef=useRef<L.Map|null>(null)
+ const markersRef=useRef<Record<string,L.CircleMarker>>({})
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
  const mapped=allCities.filter(c=>cityCoordinates[c.code])
- const visible=mapped.filter(c=>(c.name+' '+c.country+' '+c.code).toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name))
+ const visible=mapped.filter(c=>(c.name+' '+c.country+' '+c.code+' '+c.zone).toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name))
  const city=mapped.find(c=>c.code===active)||mapped[0]
- const point=(code:string)=>{const [lon,lat]=cityCoordinates[code];return {x:(lon+180)*1000/360,y:(90-lat)*500/180}}
+ useEffect(()=>{
+  if(!mapElement.current||mapRef.current)return
+  const map=L.map(mapElement.current,{zoomControl:false,scrollWheelZoom:true,doubleClickZoom:true,worldCopyJump:true,minZoom:2,maxZoom:12}).setView([22,12],2)
+  mapRef.current=map
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map)
+  L.control.zoom({position:'topright'}).addTo(map)
+  mapped.forEach(c=>{
+   const [lat,lon]=cityCoordinates[c.code]
+   const marker=L.circleMarker([lat,lon],{radius:4,color:'#0c1a2d',weight:1.5,fillColor:'#a8c7f0',fillOpacity:.95})
+   marker.bindTooltip(c.name+', '+c.country,{direction:'top',offset:[0,-5]})
+   marker.on('click',()=>setActive(c.code))
+   marker.addTo(map)
+   markersRef.current[c.code]=marker
+  })
+  window.setTimeout(()=>map.invalidateSize(),100)
+  return ()=>{map.remove();mapRef.current=null;markersRef.current={}}
+ },[])
+ useEffect(()=>{
+  Object.entries(markersRef.current).forEach(([code,marker])=>marker.setStyle(code===active?{radius:8,color:'#e7fff8',weight:2,fillColor:'#63dfbb',fillOpacity:1}:{radius:4,color:'#0c1a2d',weight:1.5,fillColor:'#a8c7f0',fillOpacity:.95}))
+  const coords=cityCoordinates[active]
+  if(coords&&mapRef.current)mapRef.current.panTo(coords,{animate:true,duration:.35})
+ },[active])
  return <section className="world-map-page">
-  <div className="map-heading"><div><div className="section-kicker">EXPLORE WORLD TIME</div><h2>World time map</h2><p>Select an airport city to see its live local time and UTC offset.</p></div><div className="map-live"><span className="live-dot"/> LIVE</div></div>
+  <div className="map-heading"><div><div className="section-kicker">EXPLORE WORLD TIME</div><h2>World time map</h2><p>Explore an accurate world map and see live time in all {mapped.length} converter cities.</p></div><div className="map-live"><span className="live-dot"/> LIVE</div></div>
   <div className="map-layout">
    <div className="map-canvas">
-    <svg viewBox="0 0 1000 500" role="img" aria-label="Stylized world map with selectable airport cities">
-     <defs><pattern id="map-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#8ba9d0" strokeOpacity=".08" strokeWidth="1"/></pattern></defs>
-     <rect width="1000" height="500" fill="url(#map-grid)"/>
-     <g fill="#284467" stroke="#4b6b91" strokeWidth="1.5" strokeLinejoin="round">
-      <path d="M55 100 L100 65 165 55 205 72 245 60 290 88 278 120 255 140 265 165 235 185 220 220 185 228 165 265 135 252 120 220 92 205 80 165 55 140Z"/>
-      <path d="M245 245 L280 255 300 290 292 330 275 370 260 420 240 455 225 420 215 380 205 345 215 310Z"/>
-      <path d="M440 95 L475 75 520 80 555 100 590 90 625 100 660 95 700 110 740 95 790 110 835 135 865 165 850 195 815 205 790 190 765 215 735 205 715 230 690 220 670 190 645 185 625 160 600 165 580 150 555 165 530 145 505 155 485 130 455 125Z"/>
-      <path d="M495 190 L530 185 560 205 575 245 560 290 545 335 525 385 505 405 485 370 470 325 465 280 475 235Z"/>
-      <path d="M810 330 L850 315 890 325 915 350 900 375 865 380 835 365Z"/>
-      <path d="M900 130 L925 120 945 135 935 160 915 165Z"/>
-      <path d="M350 110 L365 100 380 110 375 130 360 135Z"/>
-      <path d="M650 330 L670 320 685 330 675 345Z"/>
-     </g>
-     <g>{mapped.map(c=>{const p=point(c.code);return <g key={c.code} className="map-pin" onClick={()=>setActive(c.code)} role="button" tabIndex={0} aria-label={'Show local time in '+c.name}><circle cx={p.x} cy={p.y} r={c.code===active?9:5.5} className={c.code===active?'pin-active':'pin-dot'}/>{c.code===active&&<circle cx={p.x} cy={p.y} r="16" className="pin-ring"/>}</g>})}</g>
-    </svg>
-    <div className="map-legend"><span><i/> Airport cities</span><span><i className="selected-legend"/> Selected city</span><span>{mapped.length} mapped cities</span></div>
+    <div ref={mapElement} className="leaflet-world-map" aria-label="Interactive world map. Scroll or use controls to zoom; drag to pan."/>
+    <div className="map-legend"><span><i/> Airport cities</span><span><i className="selected-legend"/> Selected city</span><span>{mapped.length} cities plotted</span><span className="map-hint">Scroll to zoom · Drag to move</span></div>
    </div>
    <aside className="map-sidebar">
-    <div className="city-search map-search"><Search size={15}/><input aria-label="Search mapped cities" placeholder="Find a city or airport…" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>setQuery('')} aria-label="Clear search"><X size={14}/></button></div>
-    {query&&<div className="map-results">{visible.slice(0,40).map(c=><button key={c.code} onClick={()=>{setActive(c.code);setQuery('')}}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country}</small></span></button>)}{visible.length===0&&<p>No mapped cities match.</p>}</div>}
+    <div className="city-search map-search"><Search size={15}/><input aria-label="Search all converter cities" placeholder="Find any city or airport code…" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>setQuery('')} aria-label="Clear search"><X size={14}/></button></div>
+    {query&&<div className="map-results">{visible.slice(0,60).map(c=><button key={c.code} onClick={()=>{setActive(c.code);setQuery('')}}><span className="option-code">{c.code}</span><span><strong>{c.name}</strong><small>{c.country}</small></span></button>)}{visible.length===0&&<p>No cities match your search.</p>}</div>}
     <div className="map-city-card"><span className="world-code">{city.code}</span><h3>{city.name}</h3><p>{city.country} · {city.zone}</p><strong className="map-time">{new Intl.DateTimeFormat('en-GB',{timeZone:city.zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now)}</strong><span className="map-date">{new Intl.DateTimeFormat('en',{timeZone:city.zone,weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now)}</span><div className="map-offset">{offsetAt(now,city.zone)} <span>UTC offset</span></div></div>
-    <div className="map-city-list">{mapped.filter(c=>c.code!==city.code).slice(0,8).map(c=><button key={c.code} onClick={()=>setActive(c.code)}><span>{c.name}</span><strong>{new Intl.DateTimeFormat('en-GB',{timeZone:c.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}</strong></button>)}</div>
+    <div className="map-city-list">{mapped.filter(c=>c.code!==city.code).slice(0,10).map(c=><button key={c.code} onClick={()=>setActive(c.code)}><span>{c.name}</span><strong>{new Intl.DateTimeFormat('en-GB',{timeZone:c.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}</strong></button>)}</div>
    </aside>
   </div>
  </section>
