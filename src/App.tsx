@@ -49,7 +49,7 @@ function offsetAt(date: Date, zone: string) {
   return parts.find(p => p.type === 'timeZoneName')?.value.replace('GMT', 'UTC') ?? 'UTC'
 }
 function cityForZone(zone: string) {
-  return cities.find(c => c.zone === zone) ?? { name: zone.split('/').pop()?.replaceAll('_',' ') ?? 'Local time', country:'', zone, code:'LOCAL' }
+  return cities.find(c => c.zone === zone) ?? { name: zone.split('/').pop()?.replace(/_/g, ' ') ?? 'Local time', country:'', zone, code:'LOCAL' }
 }
 const initialZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const initialCity = cityForZone(initialZone)
@@ -93,7 +93,7 @@ export default function App() {
         <CityPicker title="TO" city={to} onChange={c=>selectCity(c,'to')} />
       </div>
       <div className="date-row"><label className="date-field"><span className="field-label"><Clock3 size={14}/> DATE & TIME IN {from.name.toUpperCase()}</span><input type="datetime-local" value={value} onChange={e=>setValue(e.target.value)}/></label><div className="format-control"><span className="field-label">TIME FORMAT</span><div className="segmented"><button className={format==='12'?'active':''} onClick={()=>setFormat('12')}>12 hour</button><button className={format==='24'?'active':''} onClick={()=>setFormat('24')}>24 hour</button></div></div></div>
-      <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{timeLabel(result,to.zone,format)}</div><div className="result-date">{dateLabel(result,to.zone,format)}</div><div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
+      <div className="result-panel"><div className="result-top"><span className="result-label"><span className="live-dot"/> CONVERTED LOCAL TIME</span><span className="result-zone">{to.code} · {toOffset}</span></div><div className="result-city">{to.name}<span>{to.country}</span></div><div className="result-time">{timeLabel(result,to.zone,format)}</div><div className="result-date">{dateLabel(result,to.zone)}</div><div className="result-bottom"><span><Plane size={15}/> {difference}</span><button onClick={copy}>{copied?'Copied!':'Copy result'}</button></div></div>
       <div className="offset-line"><span>{from.name} <b>{fromOffset}</b></span><span className="offset-dash"/><span>{to.name} <b>{toOffset}</b></span></div>
     </section>
     <footer><span>Built for clearer connections.</span><span>Time zone data powered by your device</span></footer>
