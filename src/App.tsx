@@ -136,7 +136,9 @@ function WorldMap(){
   if(!mapElement.current||mapRef.current)return
   const map=L.map(mapElement.current,{zoomControl:false,scrollWheelZoom:true,doubleClickZoom:true,worldCopyJump:true,minZoom:2,maxZoom:12}).setView([22,12],2)
   mapRef.current=map
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map)
+  const cartoKey=import.meta.env.VITE_CARTO_API_KEY?.trim()
+  const tileUrl=cartoKey?`https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+  L.tileLayer(tileUrl,{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map)
   L.control.zoom({position:'topright'}).addTo(map)
   mapped.forEach(c=>{
    const [lat,lon]=cityCoordinates[c.code]
