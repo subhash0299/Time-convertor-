@@ -84,6 +84,9 @@ export default {
       user: {
         deleteUser: {
           enabled: true,
+          beforeDelete: async (user) => {
+            await env.DB.prepare("DELETE FROM world_clock_preferences WHERE user_id = ?").bind(user.id).run();
+          },
         },
       },
       emailVerification: {
