@@ -8,6 +8,10 @@
     {
       "source": "/api/worldclock/:path*",
       "destination": "https://timeshift-api.mailforge.workers.dev/api/worldclock/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
