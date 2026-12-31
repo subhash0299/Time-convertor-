@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import tzLookup from 'tz-lookup'
 import { cityCoordinates } from './data/cityCoordinates'
-import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, ArrowUpRight, UserRound, LogIn, LogOut, Info } from 'lucide-react'
+import { ArrowLeftRight, Clock3, Globe2, Plane, RotateCcw, Search, Sparkles, X, Plus, Trash2, Star, MapPin, Route, CloudSun, Radio, CalendarDays, ArrowUpRight, UserRound, LogIn, LogOut, Info, Pencil, KeyRound } from 'lucide-react'
 
 type City = { name: string; country: string; zone: string; code: string }
 const cities: City[] = [
@@ -52,6 +52,7 @@ export default function App(){
   const [copied,setCopied]=useState(false)
   const [page,setPage]=useState<'converter'|'worldclock'|'meeting'|'map'|'flightdeck'>('converter')
   const isVerificationLanding=window.location.pathname==='/verify-email';
+  if(window.location.pathname==='/reset-password')return <ResetPasswordPage/>;
   if(isVerificationLanding)return <main className="page" style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:'24px'}}>
     <section className="auth-dialog" style={{width:'min(100%,460px)',textAlign:'center'}}>
       <div className="auth-dialog-mark" style={{margin:'0 auto 20px'}}><Globe2 size={24}/></div>
@@ -443,6 +444,11 @@ function AuthWidget(){
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
   const [verificationPending,setVerificationPending]=useState(false);
+  const [profileOpen,setProfileOpen]=useState(false);
+  const [profileView,setProfileView]=useState<'menu'|'name'|'delete'>('menu');
+  const [editName,setEditName]=useState('');
+  const [deletePassword,setDeletePassword]=useState('');
+  const [confirmDelete,setConfirmDelete]=useState(false);
 
   const resendVerification=async()=>{
     setBusy(true);setError('');setNotice('');
@@ -508,6 +514,37 @@ function AuthWidget(){
     finally{setBusy(false);}
   };
 
+  const updateProfileName=async(e:FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();setBusy(true);setError('');
+    try{
+      const response=await fetch('/api/auth/update-user',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:editName.trim()})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data?.message||data?.error||'Unable to update your name.');
+      setUser(data?.user??{...user!,name:editName.trim()});setProfileView('menu');setNotice('Profile name updated.');
+    }catch(err){setError(err instanceof Error?err.message:'Unable to update your name.');}
+    finally{setBusy(false);}
+  };
+  const requestPasswordReset=async()=>{
+    if(!user)return;setBusy(true);setError('');
+    try{
+      const response=await fetch('/api/auth/request-password-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user.email,redirectTo:`${window.location.origin}/reset-password`})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data?.message||data?.error||'Unable to send password reset email.');
+      setNotice('Password reset link sent to your email.');setProfileOpen(false);
+    }catch(err){setError(err instanceof Error?err.message:'Unable to send password reset email.');}
+    finally{setBusy(false);}
+  };
+  const deleteAccount=async(e:FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();if(!confirmDelete)return;setBusy(true);setError('');
+    try{
+      const response=await fetch('/api/auth/delete-user',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:deletePassword})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data?.message||data?.error||'Unable to delete account. Check your password.');
+      setUser(null);setProfileOpen(false);setNotice('Your account has been deleted.');
+    }catch(err){setError(err instanceof Error?err.message:'Unable to delete account.');}
+    finally{setBusy(false);}
+  };
+
   const logout=async()=>{
     setBusy(true);setError('');
     try{
@@ -519,7 +556,30 @@ function AuthWidget(){
   };
 
   return <div className="auth-widget">
-    {user?<div className="auth-user"><span className="auth-avatar"><UserRound size={15}/></span><span className="auth-user-name">{user.name||user.email}</span><button type="button" className="auth-action" onClick={logout} disabled={busy} title="Sign out" aria-label="Sign out"><LogOut size={15}/></button></div>
+    {user?<div className="auth-user" style={{position:'relative'}}>
+      <button type="button" className="auth-open-btn" onClick={()=>{setProfileOpen(v=>!v);setProfileView('menu');setError('')}} aria-expanded={profileOpen}><span className="auth-avatar"><UserRound size={15}/></span><span className="auth-user-name">{user.name||user.email}</span></button>
+      {profileOpen&&<div className="auth-dialog" style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:60,width:280,padding:18,boxShadow:'0 18px 48px rgba(0,0,0,.28)'}}>
+        <div className="section-kicker">ACCOUNT SETTINGS</div><p className="auth-subtitle" style={{margin:'8px 0 14px',overflowWrap:'anywhere'}}>{user.email}</p>
+        {profileView==='menu'?<div style={{display:'grid',gap:10}}>
+          <button type="button" className="auth-action" onClick={()=>{setEditName(user.name);setProfileView('name')}}><Pencil size={15}/> Edit name</button>
+          <button type="button" className="auth-action" onClick={requestPasswordReset} disabled={busy}><KeyRound size={15}/> {busy?'Sending…':'Reset password'}</button>
+          <button type="button" className="auth-action" style={{color:'#e16b70'}} onClick={()=>{setProfileView('delete');setError('')}}><Trash2 size={15}/> Delete account</button>
+          <button type="button" className="auth-action" onClick={logout} disabled={busy}><LogOut size={15}/> Sign out</button>
+        </div>:profileView==='name'?<form className="auth-form" onSubmit={updateProfileName}>
+          <label>Display name<input value={editName} onChange={e=>setEditName(e.target.value)} required minLength={2}/></label>
+          {error&&<p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-submit" type="submit" disabled={busy}>{busy?'Saving…':'Save name'}</button>
+          <button type="button" className="auth-action" onClick={()=>setProfileView('menu')}>Cancel</button>
+        </form>:<form className="auth-form" onSubmit={deleteAccount}>
+          <p className="auth-error">Permanently delete your account. This cannot be undone.</p>
+          <label>Confirm password<input type="password" autoComplete="current-password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required/></label>
+          <label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)}/> I understand</label>
+          {error&&<p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-submit" type="submit" disabled={busy||!confirmDelete} style={{background:'#a93640'}}>{busy?'Deleting…':'Permanently delete'}</button>
+          <button type="button" className="auth-action" onClick={()=>setProfileView('menu')}>Cancel</button>
+        </form>}
+      </div>}
+    </div>
     :<button type="button" className="auth-open-btn" onClick={()=>{setView('login');setOpen(true);setError('')}} disabled={loading}><UserRound size={15}/>{loading?'Checking…':'Log in'}</button>}
     {notice&&!open&&<span className="auth-notice">{notice}</span>}
     {open&&<div className="auth-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
@@ -544,4 +604,11 @@ function AuthWidget(){
       </section>
     </div>}
   </div>
+}
+
+function ResetPasswordPage(){
+  const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [done,setDone]=useState(false);
+  const token=new URLSearchParams(window.location.search).get('token')||'';
+  const submit=async(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();setError('');if(password.length<8){setError('Use at least 8 characters.');return;}if(password!==confirm){setError('Passwords do not match.');return;}if(!token){setError('Invalid reset link. Request a new one.');return;}setBusy(true);try{const response=await fetch('/api/auth/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newPassword:password,token})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data?.message||data?.error||'Reset link expired. Request a new one.');setDone(true);}catch(err){setError(err instanceof Error?err.message:'Unable to reset password.');}finally{setBusy(false);}};
+  return <main className="page" style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24}}><section className="auth-dialog" style={{width:'min(100%,460px)'}}><div className="auth-dialog-mark"><KeyRound size={22}/></div><div className="section-kicker">TIMESHIFT ACCOUNT</div><h2>{done?'Password updated':'Reset your password'}</h2>{done?<><p className="auth-subtitle">Your password has been changed. You can now log in with your new password.</p><a className="auth-submit" href="/" style={{display:'flex',justifyContent:'center',textDecoration:'none',marginTop:20}}>Continue to log in</a></>:<form className="auth-form" onSubmit={submit}><label>New password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm new password<input type="password" autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>{error&&<p className="auth-error" role="alert">{error}</p>}<button className="auth-submit" type="submit" disabled={busy}>{busy?'Updating…':'Update password'}</button></form>}</section></main>;
 }
