@@ -469,7 +469,7 @@ function AuthWidget(){
     try{
       const response=await fetch(view==='login'?'/api/auth/sign-in/email':'/api/auth/sign-up/email',{
         method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(view==='login'?{email,password}:{name,email,password,callbackURL:window.location.origin}),
+        body:JSON.stringify(view==='login'?{email,password,callbackURL:window.location.origin}:{name,email,password,callbackURL:window.location.origin}),
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok){
