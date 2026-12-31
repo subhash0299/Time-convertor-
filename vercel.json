@@ -10,6 +10,14 @@
       "destination": "https://timeshift-api.mailforge.workers.dev/api/worldclock/:path*"
     },
     {
+      "source": "/verify-email",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
