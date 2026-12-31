@@ -449,6 +449,7 @@ function AuthWidget(){
   const [editName,setEditName]=useState('');
   const [deletePassword,setDeletePassword]=useState('');
   const [confirmDelete,setConfirmDelete]=useState(false);
+  const initialPromptShown=useRef(false);
   const resetDeleteConfirmation=()=>{setDeletePassword('');setConfirmDelete(false);setError('');};
 
   const resendVerification=async()=>{
@@ -470,6 +471,13 @@ function AuthWidget(){
     const timer=window.setTimeout(()=>setNotice(''),3500);
     return()=>window.clearTimeout(timer);
   },[notice]);
+
+  useEffect(()=>{
+    if(!loading&&!user&&!initialPromptShown.current){
+      initialPromptShown.current=true;
+      setOpen(true);
+    }
+  },[loading,user]);
 
   useEffect(()=>{
     let active=true;
@@ -612,7 +620,8 @@ function AuthWidget(){
         </form>}
         {verificationPending&&<div className="auth-form"><button className="auth-submit" type="button" onClick={resendVerification} disabled={busy}>{busy?'Sending…':'Resend verification email'}</button><button type="button" className="auth-action" onClick={()=>{setVerificationPending(false);setView('login');setError('')}}>Back to log in</button></div>}
         {error&&verificationPending&&<p className="auth-error" role="alert">{error}</p>}
-        <p className="auth-guest-note">You can also close this window and continue as a guest. No account is required.</p>
+        <button type="button" className="auth-action" style={{display:'flex',justifyContent:'center',width:'100%',marginTop:16,padding:'11px 12px',border:'1px solid rgba(148,163,184,.22)',borderRadius:9,color:'#b9c9df',fontSize:12,fontWeight:700}} onClick={()=>{setOpen(false);setPassword('');setError('');setVerificationPending(false)}}>Continue as guest <ArrowUpRight size={15}/></button>
+        <p className="auth-guest-note">You can use TimeShift without an account. Sign in any time to sync your saved preferences.</p>
       </section>
     </div>}
   </div>
