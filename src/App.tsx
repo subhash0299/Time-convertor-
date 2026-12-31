@@ -582,9 +582,9 @@ function AuthWidget(){
             <ShieldAlert size={18} style={{flexShrink:0,marginTop:1}}/><span>This permanently deletes your TimeShift account and saved preferences. This action cannot be undone.</span>
           </div>
           <label style={{display:'grid',gap:7}}>Confirm your password<input type="password" autoComplete="new-password" name="account-delete-confirmation" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required placeholder="Enter your password"/></label>
-          <label style={{display:'flex',alignItems:'center',gap:10,padding:'11px 12px',border:'1px solid rgba(148,163,184,.22)',borderRadius:11,cursor:'pointer',fontSize:13,lineHeight:1.4}}>
-            <input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)} style={{appearance:'auto',accentColor:'#d34b58',width:18,height:18,minWidth:18,flex:'0 0 18px',margin:0,padding:0}}/>
-            <span>I understand that my account will be permanently deleted.</span>
+          <label style={{display:'flex',flexDirection:'row',alignItems:'flex-start',gap:11,padding:'13px 14px',border:'1px solid rgba(148,163,184,.22)',borderRadius:11,cursor:'pointer',fontSize:13,lineHeight:1.5}}>
+            <input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)} style={{appearance:'auto',accentColor:'#d34b58',width:18,height:18,minWidth:18,flex:'0 0 18px',margin:'3px 0 0',padding:0}}/>
+            <span style={{display:'block',flex:1,minWidth:0}}>I understand that my account will be permanently deleted.</span>
           </label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={busy||!confirmDelete} style={{background:'linear-gradient(135deg,#b83b49,#96313d)',opacity:busy||!confirmDelete?.65:1,marginTop:3}}>{busy?'Deleting account…':'Permanently delete account'}</button>
