@@ -69,6 +69,22 @@ export default {
         minPasswordLength: 8,
         requireEmailVerification: true,
         revokeSessionsOnPasswordReset: true,
+        sendResetPassword: async ({ user, url }) => {
+          await sendMailerooEmail(
+            env,
+            user.email,
+            "Reset your TimeShift password",
+            "Reset your password",
+            "We received a request to reset your TimeShift password. Use the secure link below to choose a new password.",
+            "Reset password",
+            url,
+          );
+        },
+      },
+      user: {
+        deleteUser: {
+          enabled: true,
+        },
       },
       emailVerification: {
         sendOnSignUp: true,
