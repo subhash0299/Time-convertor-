@@ -558,25 +558,36 @@ function AuthWidget(){
   return <div className="auth-widget">
     {user?<div className="auth-user" style={{position:'relative'}}>
       <button type="button" className="auth-open-btn" onClick={()=>{setProfileOpen(v=>!v);setProfileView('menu');setError('')}} aria-expanded={profileOpen}><span className="auth-avatar"><UserRound size={15}/></span><span className="auth-user-name">{user.name||user.email}</span></button>
-      {profileOpen&&<div className="auth-dialog" style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:60,width:280,padding:18,boxShadow:'0 18px 48px rgba(0,0,0,.28)'}}>
-        <div className="section-kicker">ACCOUNT SETTINGS</div><p className="auth-subtitle" style={{margin:'8px 0 14px',overflowWrap:'anywhere'}}>{user.email}</p>
-        {profileView==='menu'?<div style={{display:'grid',gap:10}}>
-          <button type="button" className="auth-action" onClick={()=>{setEditName(user.name);setProfileView('name')}}><Pencil size={15}/> Edit name</button>
-          <button type="button" className="auth-action" onClick={requestPasswordReset} disabled={busy}><KeyRound size={15}/> {busy?'Sending…':'Reset password'}</button>
-          <button type="button" className="auth-action" style={{color:'#e16b70'}} onClick={()=>{setProfileView('delete');setError('')}}><Trash2 size={15}/> Delete account</button>
-          <button type="button" className="auth-action" onClick={logout} disabled={busy}><LogOut size={15}/> Sign out</button>
+      {profileOpen&&<div className="auth-dialog" style={{position:'absolute',right:0,top:'calc(100% + 12px)',zIndex:60,width:'min(340px, calc(100vw - 32px))',maxHeight:'min(80vh,620px)',overflowY:'auto',padding:22,borderRadius:22,boxShadow:'0 24px 64px rgba(0,0,0,.42)',textAlign:'left'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:16}}>
+          <div><div className="section-kicker">ACCOUNT SETTINGS</div><p className="auth-subtitle" style={{margin:'7px 0 0',fontSize:13,overflowWrap:'anywhere'}}>{user.email}</p></div>
+          <button type="button" className="auth-action" onClick={()=>setProfileOpen(false)} aria-label="Close account settings"><X size={17}/></button>
+        </div>
+        {profileView==='menu'?<div style={{display:'grid',gap:8}}>
+          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={()=>{setEditName(user.name);setProfileView('name')}}><Pencil size={16}/> Edit name</button>
+          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={requestPasswordReset} disabled={busy}><KeyRound size={16}/> {busy?'Sending…':'Reset password'}</button>
+          <div style={{height:1,background:'rgba(148,163,184,.18)',margin:'5px 0'}}/>
+          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left',color:'#f08b91'}} onClick={()=>{setProfileView('delete');setError('')}}><Trash2 size={16}/> Delete account</button>
+          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={logout} disabled={busy}><LogOut size={16}/> Sign out</button>
         </div>:profileView==='name'?<form className="auth-form" onSubmit={updateProfileName}>
+          <h3 style={{margin:'4px 0 2px',fontSize:18}}>Edit your name</h3><p className="auth-subtitle" style={{margin:'0 0 10px'}}>This is how your name appears in TimeShift.</p>
           <label>Display name<input value={editName} onChange={e=>setEditName(e.target.value)} required minLength={2}/></label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy?'Saving…':'Save name'}</button>
+          <button className="auth-submit" type="submit" disabled={busy}>{busy?'Saving…':'Save changes'}</button>
           <button type="button" className="auth-action" onClick={()=>setProfileView('menu')}>Cancel</button>
         </form>:<form className="auth-form" onSubmit={deleteAccount}>
-          <p className="auth-error">Permanently delete your account. This cannot be undone.</p>
-          <label>Confirm password<input type="password" autoComplete="current-password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required/></label>
-          <label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)}/> I understand</label>
+          <div style={{display:'flex',alignItems:'center',gap:10,margin:'2px 0 4px',color:'#f08b91'}}><span style={{display:'grid',placeItems:'center',width:34,height:34,borderRadius:10,background:'rgba(190,55,67,.16)'}}><Trash2 size={17}/></span><h3 style={{margin:0,fontSize:18,color:'inherit'}}>Delete account</h3></div>
+          <div style={{display:'flex',gap:10,alignItems:'flex-start',padding:13,borderRadius:12,background:'rgba(190,55,67,.12)',border:'1px solid rgba(225,107,112,.28)',color:'#f4b4b8',fontSize:13,lineHeight:1.55}}>
+            <ShieldAlert size={18} style={{flexShrink:0,marginTop:1}}/><span>This permanently deletes your TimeShift account and saved preferences. This action cannot be undone.</span>
+          </div>
+          <label style={{display:'grid',gap:7}}>Confirm your password<input type="password" autoComplete="current-password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required placeholder="Enter your password"/></label>
+          <label style={{display:'flex',alignItems:'center',gap:10,padding:'11px 12px',border:'1px solid rgba(148,163,184,.22)',borderRadius:11,cursor:'pointer',fontSize:13,lineHeight:1.4}}>
+            <input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)} style={{appearance:'auto',accentColor:'#d34b58',width:18,height:18,minWidth:18,flex:'0 0 18px',margin:0,padding:0}}/>
+            <span>I understand that my account will be permanently deleted.</span>
+          </label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
-          <button className="auth-submit" type="submit" disabled={busy||!confirmDelete} style={{background:'#a93640'}}>{busy?'Deleting…':'Permanently delete'}</button>
-          <button type="button" className="auth-action" onClick={()=>setProfileView('menu')}>Cancel</button>
+          <button className="auth-submit" type="submit" disabled={busy||!confirmDelete} style={{background:'linear-gradient(135deg,#b83b49,#96313d)',opacity:busy||!confirmDelete?.65:1,marginTop:3}}>{busy?'Deleting account…':'Permanently delete account'}</button>
+          <button type="button" className="auth-action" onClick={()=>{setProfileView('menu');setDeletePassword('');setConfirmDelete(false);setError('')}}>Cancel</button>
         </form>}
       </div>}
     </div>
