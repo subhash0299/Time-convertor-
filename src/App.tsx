@@ -51,6 +51,16 @@ export default function App(){
   const sourceName=mode==='utc'?'UTC':from.name
   const [copied,setCopied]=useState(false)
   const [page,setPage]=useState<'converter'|'worldclock'|'meeting'|'map'|'flightdeck'>('converter')
+  const isVerificationLanding=window.location.pathname==='/verify-email';
+  if(isVerificationLanding)return <main className="page" style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:'24px'}}>
+    <section className="auth-dialog" style={{width:'min(100%,460px)',textAlign:'center'}}>
+      <div className="auth-dialog-mark" style={{margin:'0 auto 20px'}}><Globe2 size={24}/></div>
+      <div className="section-kicker">TIMESHIFT ACCOUNT</div>
+      <h2 style={{marginTop:12}}>Email verified successfully</h2>
+      <p className="auth-subtitle">Your email address has been confirmed. Your TimeShift account is ready to use.</p>
+      <a className="auth-submit" href="/" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,textDecoration:'none',marginTop:20}}>Continue to log in <LogIn size={16}/></a>
+    </section>
+  </main>;
   const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
   const result=useMemo(()=>{try{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return new Date();return wallTimeToUtc(date,time,sourceZone)}catch{return new Date()}},[date,time,sourceZone])
   const fromOffset=offsetAt(result,sourceZone),toOffset=offsetAt(result,to.zone)
@@ -439,7 +449,7 @@ function AuthWidget(){
     try{
       const response=await fetch('/api/auth/send-verification-email',{
         method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email,callbackURL:window.location.origin}),
+        body:JSON.stringify({email,callbackURL:`${window.location.origin}/verify-email`}),
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data?.message||data?.error||'Unable to resend the verification email.');
@@ -469,7 +479,7 @@ function AuthWidget(){
     try{
       const response=await fetch(view==='login'?'/api/auth/sign-in/email':'/api/auth/sign-up/email',{
         method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(view==='login'?{email,password,callbackURL:window.location.origin}:{name,email,password,callbackURL:window.location.origin}),
+        body:JSON.stringify(view==='login'?{email,password,callbackURL:`${window.location.origin}/verify-email`}:{name,email,password,callbackURL:`${window.location.origin}/verify-email`}),
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok){
