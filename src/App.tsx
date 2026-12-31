@@ -449,6 +449,7 @@ function AuthWidget(){
   const [editName,setEditName]=useState('');
   const [deletePassword,setDeletePassword]=useState('');
   const [confirmDelete,setConfirmDelete]=useState(false);
+  const resetDeleteConfirmation=()=>{setDeletePassword('');setConfirmDelete(false);setError('');};
 
   const resendVerification=async()=>{
     setBusy(true);setError('');setNotice('');
@@ -540,7 +541,7 @@ function AuthWidget(){
       const response=await fetch('/api/auth/delete-user',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:deletePassword})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data?.message||data?.error||'Unable to delete account. Check your password.');
-      setUser(null);setProfileOpen(false);setNotice('Your account has been deleted.');
+      setUser(null);setProfileOpen(false);resetDeleteConfirmation();setProfileView('menu');setNotice('Your account has been deleted.');
     }catch(err){setError(err instanceof Error?err.message:'Unable to delete account.');}
     finally{setBusy(false);}
   };
@@ -550,7 +551,7 @@ function AuthWidget(){
     try{
       const response=await fetch('/api/auth/sign-out',{method:'POST',credentials:'include'});
       if(!response.ok)throw new Error('Sign out failed');
-      setUser(null);setNotice('You have been signed out.');
+      setUser(null);setNotice('You have been signed out.');setProfileOpen(false);resetDeleteConfirmation();setProfileView('menu');
     }catch{setError('Unable to sign out. Please try again.');}
     finally{setBusy(false);}
   };
@@ -567,7 +568,7 @@ function AuthWidget(){
           <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={()=>{setEditName(user.name);setProfileView('name')}}><Pencil size={16}/> Edit name</button>
           <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={requestPasswordReset} disabled={busy}><KeyRound size={16}/> {busy?'Sending…':'Reset password'}</button>
           <div style={{height:1,background:'rgba(148,163,184,.18)',margin:'5px 0'}}/>
-          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left',color:'#f08b91'}} onClick={()=>{setProfileView('delete');setError('')}}><Trash2 size={16}/> Delete account</button>
+          <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left',color:'#f08b91'}} onClick={()=>{resetDeleteConfirmation();setProfileView('delete')}}><Trash2 size={16}/> Delete account</button>
           <button type="button" className="auth-action" style={{display:'flex',alignItems:'center',gap:10,padding:'12px 10px',textAlign:'left'}} onClick={logout} disabled={busy}><LogOut size={16}/> Sign out</button>
         </div>:profileView==='name'?<form className="auth-form" onSubmit={updateProfileName}>
           <h3 style={{margin:'4px 0 2px',fontSize:18}}>Edit your name</h3><p className="auth-subtitle" style={{margin:'0 0 10px'}}>This is how your name appears in TimeShift.</p>
@@ -580,14 +581,14 @@ function AuthWidget(){
           <div style={{display:'flex',gap:10,alignItems:'flex-start',padding:13,borderRadius:12,background:'rgba(190,55,67,.12)',border:'1px solid rgba(225,107,112,.28)',color:'#f4b4b8',fontSize:13,lineHeight:1.55}}>
             <ShieldAlert size={18} style={{flexShrink:0,marginTop:1}}/><span>This permanently deletes your TimeShift account and saved preferences. This action cannot be undone.</span>
           </div>
-          <label style={{display:'grid',gap:7}}>Confirm your password<input type="password" autoComplete="current-password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required placeholder="Enter your password"/></label>
+          <label style={{display:'grid',gap:7}}>Confirm your password<input type="password" autoComplete="new-password" name="account-delete-confirmation" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required placeholder="Enter your password"/></label>
           <label style={{display:'flex',alignItems:'center',gap:10,padding:'11px 12px',border:'1px solid rgba(148,163,184,.22)',borderRadius:11,cursor:'pointer',fontSize:13,lineHeight:1.4}}>
             <input type="checkbox" checked={confirmDelete} onChange={e=>setConfirmDelete(e.target.checked)} style={{appearance:'auto',accentColor:'#d34b58',width:18,height:18,minWidth:18,flex:'0 0 18px',margin:0,padding:0}}/>
             <span>I understand that my account will be permanently deleted.</span>
           </label>
           {error&&<p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={busy||!confirmDelete} style={{background:'linear-gradient(135deg,#b83b49,#96313d)',opacity:busy||!confirmDelete?.65:1,marginTop:3}}>{busy?'Deleting account…':'Permanently delete account'}</button>
-          <button type="button" className="auth-action" onClick={()=>{setProfileView('menu');setDeletePassword('');setConfirmDelete(false);setError('')}}>Cancel</button>
+          <button type="button" className="auth-action" onClick={()=>{setProfileView('menu');resetDeleteConfirmation()}}>Cancel</button>
         </form>}
       </div>}
     </div>
